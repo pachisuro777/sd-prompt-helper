@@ -45,19 +45,12 @@ const EXTERNAL_TOOLS = [
 ];
 
 const CATEGORIES: TagCategory[] = [
-  'subject',
-  'hair',
   'expression',
-  'outfit',
   'pose',
   'background',
   'lighting',
   'camera',
 ];
-
-const SUBJECT_TAG_IDS = new Set(
-  TAG_OPTIONS.filter((t) => t.category === 'subject').map((t) => t.id)
-);
 
 function loadStorage<T>(key: string, fallback: T): T {
   try {
@@ -96,7 +89,6 @@ export default function App() {
   const [eraMetaTag, setEraMetaTag] = useState('');
   const [styleMetaTag, setStyleMetaTag] = useState('');
   const [selectedTags, setSelectedTags] = useState<SelectedTag[]>([
-    { id: '1girl_jp', weight: 1.0 },
     { id: 'exp_soft_smile', weight: 1.0 },
     { id: 'light_natural', weight: 1.0 },
   ]);
@@ -104,7 +96,7 @@ export default function App() {
   const [customNegative, setCustomNegative] = useState('');
 
   // セクション開閉状態（UI統一）
-  const [isQuickTagsOpen, setIsQuickTagsOpen] = useState(true);
+  const [isSceneTagsOpen, setIsSceneTagsOpen] = useState(true);
   const [isToolsOpen, setIsToolsOpen] = useState(true);
 
   // LoRA & カラーパレット
@@ -113,8 +105,8 @@ export default function App() {
   const [loraTriggerInput, setLoraTriggerInput] = useState('');
   const [colorTarget, setColorTarget] = useState<(typeof COLOR_TARGETS)[number]['id']>('hair');
 
-  // CharacterBuilder
-  const [useCharacterBuilder, setUseCharacterBuilder] = useState(false);
+  // CharacterBuilder（初期ON）
+  const [useCharacterBuilder, setUseCharacterBuilder] = useState(true);
   const [characterSpec, setCharacterSpec] = useState<CharacterSpec>(DEFAULT_CHARACTER);
   const [savedCharacters, setSavedCharacters] = useState<SavedCharacter[]>(() =>
     loadStorage<SavedCharacter[]>(CHARACTERS_KEY, [])
@@ -170,14 +162,6 @@ export default function App() {
     setTimeout(() => setCopyMessage(''), 2400);
   };
 
-  // CharacterBuilder ON時は被写体タグを自動解除して衝突を防ぐ
-  const handleToggleCharacterBuilder = (enabled: boolean) => {
-    setUseCharacterBuilder(enabled);
-    if (enabled) {
-      setSelectedTags((prev) => prev.filter((t) => !SUBJECT_TAG_IDS.has(t.id)));
-    }
-  };
-
   const openTranslate = (service: 'google' | 'deepl', text: string) => {
     const q = encodeURIComponent(text.trim());
     const url =
@@ -192,13 +176,10 @@ export default function App() {
     [useCharacterBuilder, characterSpec, model]
   );
 
-  // 二重安全策：CharacterBuilder ON時はsubjectカテゴリのタグを出力から除外
-  const effectiveSelectedTags = useMemo(
-    () =>
-      useCharacterBuilder
-        ? selectedTags.filter((t) => !SUBJECT_TAG_IDS.has(t.id))
-        : selectedTags,
-    [useCharacterBuilder, selectedTags]
+  // 廃止された旧タグIDがプリセットに残っていても安全に除外
+  const validSelectedTags = useMemo(
+    () => selectedTags.filter((t) => tagMap.has(t.id)),
+    [selectedTags, tagMap]
   );
 
   const autoPositive = useMemo(
@@ -212,7 +193,7 @@ export default function App() {
         eraMetaTag,
         styleMetaTag,
         characterPrompt,
-        selectedTags: effectiveSelectedTags,
+        selectedTags: validSelectedTags,
         customPositive,
         loras,
       }),
@@ -225,7 +206,7 @@ export default function App() {
       eraMetaTag,
       styleMetaTag,
       characterPrompt,
-      effectiveSelectedTags,
+      validSelectedTags,
       customPositive,
       loras,
     ]
@@ -270,11 +251,16 @@ export default function App() {
     setDanbooruUnderscore(Boolean(cfg.danbooruUnderscore));
     setEraMetaTag(cfg.eraMetaTag ?? '');
     setStyleMetaTag(cfg.styleMetaTag ?? '');
-    setSelectedTags(cfg.selectedTags);
+    if (typeof cfg.useCharacterBuilder === 'boolean') {
+      setUseCharacterBuilder(cfg.useCharacterBuilder);
+    }
+    if (cfg.characterSpec) {
+      setCharacterSpec({ ...DEFAULT_CHARACTER, ...cfg.characterSpec });
+    }
+    setSelectedTags(cfg.selectedTags.filter((t) => tagMap.has(t.id)));
     setCustomPositive(cfg.customPositive ?? '');
     setCustomNegative(cfg.customNegative ?? '');
     setLoras(Array.isArray(cfg.loras) ? cfg.loras : []);
-    setUseCharacterBuilder(false);
     setIsManualEdit(false);
     showToast(`「${label}」を読み込みました`);
   };
@@ -288,10 +274,6 @@ export default function App() {
   };
 
   const toggleTag = (id: string) => {
-    if (useCharacterBuilder && SUBJECT_TAG_IDS.has(id)) {
-      showToast('詳細キャラクター設定がONのため、被写体タグは無効です');
-      return;
-    }
     setSelectedTags((prev) =>
       prev.some((t) => t.id === id)
         ? prev.filter((t) => t.id !== id)
@@ -381,7 +363,7 @@ export default function App() {
 
   const handleLoadCharacter = (char: SavedCharacter) => {
     setCharacterSpec({ ...DEFAULT_CHARACTER, ...char.spec });
-    handleToggleCharacterBuilder(true);
+    setUseCharacterBuilder(true);
     showToast(`キャラクター「${char.name}」を呼び出しました`);
   };
 
@@ -414,7 +396,9 @@ export default function App() {
       danbooruUnderscore,
       eraMetaTag,
       styleMetaTag,
-      selectedTags: effectiveSelectedTags,
+      useCharacterBuilder,
+      characterSpec: { ...characterSpec },
+      selectedTags: validSelectedTags,
       customPositive,
       customNegative,
       loras,
@@ -608,7 +592,7 @@ export default function App() {
       </section>
 
       <div className="main-grid">
-        {/* 左カラム：入力・構築エリア（アコーディオン統一） */}
+        {/* 左カラム：役割分離（①キャラ設定 / ②シーン・構図タグ / ③カラー・重み・LoRA） */}
         <section className="panel">
           <div className="panel-head">
             <h2>プロンプト構築</h2>
@@ -718,10 +702,10 @@ export default function App() {
             </div>
           )}
 
-          {/* ブロック1: CharacterBuilder */}
+          {/* ブロック1: キャラクター設定（人物全般） */}
           <CharacterBuilder
             enabled={useCharacterBuilder}
-            onToggleEnabled={handleToggleCharacterBuilder}
+            onToggleEnabled={setUseCharacterBuilder}
             spec={characterSpec}
             onChangeSpec={setCharacterSpec}
             savedCharacters={savedCharacters}
@@ -730,53 +714,41 @@ export default function App() {
             onDeleteCharacter={handleDeleteCharacter}
           />
 
-          {/* ブロック2: クイックタグ選択（開閉統一） */}
+          {/* ブロック2: シーン・構図タグ（5カテゴリ） */}
           <div className="collapsible-section">
             <div className="panel-head">
               <div className="char-title-row">
                 <button
                   type="button"
                   className="btn-mini"
-                  onClick={() => setIsQuickTagsOpen((prev) => !prev)}
-                  aria-expanded={isQuickTagsOpen}
+                  onClick={() => setIsSceneTagsOpen((prev) => !prev)}
+                  aria-expanded={isSceneTagsOpen}
                 >
-                  {isQuickTagsOpen ? '▼ 閉じる' : '▶ 開く'}
+                  {isSceneTagsOpen ? '▼ 閉じる' : '▶ 開く'}
                 </button>
                 <h3>
-                  クイックタグ選択（選択中: {effectiveSelectedTags.length}件）
+                  シーン・構図タグ（選択中: {validSelectedTags.length}件）
                 </h3>
               </div>
             </div>
 
-            {isQuickTagsOpen && (
+            {isSceneTagsOpen && (
               <div className="collapsible-body">
                 {CATEGORIES.map((cat) => {
                   const items = TAG_OPTIONS.filter(
                     (t) => t.category === cat && (!t.styles || t.styles.includes(style))
                   );
                   if (items.length === 0) return null;
-                  const isLockedByCharBuilder = useCharacterBuilder && cat === 'subject';
                   return (
-                    <div
-                      key={cat}
-                      className={
-                        isLockedByCharBuilder ? 'category-block locked-category' : 'category-block'
-                      }
-                    >
-                      <h3>
-                        {CATEGORY_LABELS[cat]}
-                        {isLockedByCharBuilder && (
-                          <span className="badge">詳細キャラ設定ONのため自動無効</span>
-                        )}
-                      </h3>
+                    <div key={cat} className="category-block">
+                      <h3>{CATEGORY_LABELS[cat]}</h3>
                       <div className="tag-list">
                         {items.map((item) => {
-                          const active = effectiveSelectedTags.some((s) => s.id === item.id);
+                          const active = validSelectedTags.some((s) => s.id === item.id);
                           return (
                             <button
                               key={item.id}
                               type="button"
-                              disabled={isLockedByCharBuilder}
                               className={active ? 'tag-chip active' : 'tag-chip'}
                               onClick={() => toggleTag(item.id)}
                               title={item.tag}
@@ -793,7 +765,7 @@ export default function App() {
             )}
           </div>
 
-          {/* ブロック3: カラー・順番＆重み・LoRA（開閉統一） */}
+          {/* ブロック3: カラー・順番＆重み・LoRA */}
           <div className="collapsible-section">
             <div className="panel-head">
               <div className="char-title-row">
@@ -846,15 +818,15 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 選択中タグの重み＆順番 */}
-                {effectiveSelectedTags.length > 0 && (
+                {/* 選択中シーンタグの重み＆順番 */}
+                {validSelectedTags.length > 0 && (
                   <div className="selected-weights">
                     <h3>
-                      選択中タグの順番・重み調整{' '}
+                      シーンタグの順番・重み調整{' '}
                       {!spec.supportsWeights && <span className="badge">FLUXは重み無効</span>}
                     </h3>
                     <div className="weight-list">
-                      {effectiveSelectedTags.map((s, idx) => {
+                      {validSelectedTags.map((s, idx) => {
                         const opt = tagMap.get(s.id);
                         if (!opt) return null;
                         return (
@@ -873,7 +845,7 @@ export default function App() {
                               </button>
                               <button
                                 type="button"
-                                disabled={idx === effectiveSelectedTags.length - 1}
+                                disabled={idx === validSelectedTags.length - 1}
                                 title="下へ（優先度を下げる）"
                                 onClick={() => moveTag(idx, 1)}
                               >
