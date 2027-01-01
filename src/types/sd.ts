@@ -13,16 +13,16 @@ export type TagCategory =
 
 export interface TagOption {
   id: string;
-  label: string;       // UI表示用（日本語）
-  tag: string;         // SDXL / SD1.5 用英語タグ
-  fluxPhrase?: string; // FLUX用の自然な英語表現（未指定時はtagを使用）
+  label: string;
+  tag: string;
+  fluxPhrase?: string;
   category: TagCategory;
-  styles?: ArtStyle[]; // 未指定時は両スタイル対応
+  styles?: ArtStyle[];
 }
 
 export interface SelectedTag {
   id: string;
-  weight: number; // 0.7 〜 1.5（1.0は修飾なし）
+  weight: number;
 }
 
 export interface ModelSpec {
@@ -49,4 +49,26 @@ export interface HistoryItem {
   style: ArtStyle;
   positive: string;
   negative: string;
+}
+
+export interface PromptConfig {
+  model: ModelFamily;
+  style: ArtStyle;
+  useQualityTags: boolean;
+  useNegativePreset: boolean;
+  selectedTags: SelectedTag[];
+  customPositive: string;
+  customNegative: string;
+}
+
+export interface SavedPreset extends PromptConfig {
+  id: string;
+  name: string;
+  updatedAt: string;
+}
+
+export interface SamplePreset extends PromptConfig {
+  id: string;
+  name: string;
+  description: string;
 }

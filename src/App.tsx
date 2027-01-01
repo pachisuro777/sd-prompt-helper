@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
-import {
-  CATEGORY_LABELS,
-  MODEL_SPECS,
-  TAG_OPTIONS,
-} from './data/presets';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import HelpModal from './components/HelpModal';
+import { CATEGORY_LABELS, MODEL_SPECS, TAG_OPTIONS } from './data/presets';
+import { SAMPLE_PRESETS } from './data/samples';
 import type {
   ArtStyle,
   HistoryItem,
   ModelFamily,
+  PromptConfig,
+  SavedPreset,
   SelectedTag,
   TagCategory,
 } from './types/sd';
@@ -15,6 +15,7 @@ import { buildNegativePrompt, buildPositivePrompt } from './utils/promptBuilder'
 import './App.css';
 
 const HISTORY_KEY = 'sd_prompt_helper_history_v1';
+const PRESETS_KEY = 'sd_prompt_helper_presets_v1';
 
 const CATEGORIES: TagCategory[] = [
   'subject',
@@ -27,13 +28,27 @@ const CATEGORIES: TagCategory[] = [
   'camera',
 ];
 
-function loadHistory(): HistoryItem[] {
+function loadStorage<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(HISTORY_KEY);
-    return raw ? (JSON.parse(raw) as HistoryItem[]) : [];
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
-    return [];
+    return fallback;
   }
+}
+
+function isValidPreset(item: unknown): item is SavedPreset {
+  if (!item || typeof item !== 'object') return false;
+  const obj = item as Record<string, unknown>;
+  const validModel = obj.model === 'sdxl' || obj.model === 'sd15' || obj.model === 'flux';
+  const validStyle = obj.style === 'photoreal' || obj.style === 'anime';
+  return (
+    typeof obj.name === 'string' &&
+    obj.name.trim().length > 0 &&
+    validModel &&
+    validStyle &&
+    Array.isArray(obj.selectedTags)
+  );
 }
 
 export default function App() {
@@ -48,8 +63,24 @@ export default function App() {
   ]);
   const [customPositive, setCustomPositive] = useState('');
   const [customNegative, setCustomNegative] = useState('');
+
+  // 手動編集モード
+  const [isManualEdit, setIsManualEdit] = useState(false);
+  const [manualPositive, setManualPositive] = useState('');
+  const [manualNegative, setManualNegative] = useState('');
+
+  // マイプリセット・履歴・モーダル
+  const [savedPresets, setSavedPresets] = useState<SavedPreset[]>(() =>
+    loadStorage<SavedPreset[]>(PRESETS_KEY, [])
+  );
+  const [presetName, setPresetName] = useState('');
+  const [history, setHistory] = useState<HistoryItem[]>(() =>
+    loadStorage<HistoryItem[]>(HISTORY_KEY, [])
+  );
   const [copyMessage, setCopyMessage] = useState('');
-  const [history, setHistory] = useState<HistoryItem[]>(() => loadHistory());
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const spec = MODEL_SPECS[model];
   const tagMap = useMemo(() => new Map(TAG_OPTIONS.map((t) => [t.id, t])), []);
@@ -62,7 +93,20 @@ export default function App() {
     }
   }, [history]);
 
-  const positivePrompt = useMemo(
+  useEffect(() => {
+    try {
+      localStorage.setItem(PRESETS_KEY, JSON.stringify(savedPresets));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [savedPresets]);
+
+  const showToast = (msg: string) => {
+    setCopyMessage(msg);
+    setTimeout(() => setCopyMessage(''), 2400);
+  };
+
+  const autoPositive = useMemo(
     () =>
       buildPositivePrompt({
         model,
@@ -74,7 +118,7 @@ export default function App() {
     [model, style, useQualityTags, selectedTags, customPositive]
   );
 
-  const negativePrompt = useMemo(
+  const autoNegative = useMemo(
     () =>
       buildNegativePrompt({
         model,
@@ -84,6 +128,33 @@ export default function App() {
       }),
     [model, style, useNegativePreset, customNegative]
   );
+
+  const activePositive = isManualEdit ? manualPositive : autoPositive;
+  const activeNegative = spec.supportsNegative
+    ? isManualEdit
+      ? manualNegative
+      : autoNegative
+    : '';
+
+  const applyConfig = (cfg: PromptConfig, label: string) => {
+    setModel(cfg.model);
+    setStyle(cfg.style);
+    setUseQualityTags(cfg.useQualityTags);
+    setUseNegativePreset(cfg.useNegativePreset);
+    setSelectedTags(cfg.selectedTags);
+    setCustomPositive(cfg.customPositive ?? '');
+    setCustomNegative(cfg.customNegative ?? '');
+    setIsManualEdit(false);
+    showToast(`「${label}」を読み込みました`);
+  };
+
+  const toggleManualEdit = (enabled: boolean) => {
+    if (enabled) {
+      setManualPositive(autoPositive);
+      setManualNegative(autoNegative);
+    }
+    setIsManualEdit(enabled);
+  };
 
   const toggleTag = (id: string) => {
     setSelectedTags((prev) =>
@@ -103,26 +174,111 @@ export default function App() {
     );
   };
 
+  const handleSavePreset = () => {
+    const trimmed = presetName.trim();
+    if (!trimmed) {
+      showToast('プリセット名を入力してください');
+      return;
+    }
+    const now = new Date().toLocaleString('ja-JP', {
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const newPreset: SavedPreset = {
+      id: `preset_${Date.now()}`,
+      name: trimmed,
+      updatedAt: now,
+      model,
+      style,
+      useQualityTags,
+      useNegativePreset,
+      selectedTags,
+      customPositive,
+      customNegative,
+    };
+    setSavedPresets((prev) => [newPreset, ...prev]);
+    setPresetName('');
+    showToast(`プリセット「${trimmed}」を保存しました`);
+  };
+
+  const handleDeletePreset = (id: string) => {
+    setSavedPresets((prev) => prev.filter((p) => p.id !== id));
+    showToast('プリセットを削除しました');
+  };
+
+  const handleExportJson = () => {
+    if (savedPresets.length === 0) {
+      showToast('エクスポートするプリセットがありません');
+      return;
+    }
+    const blob = new Blob([JSON.stringify(savedPresets, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    a.href = url;
+    a.download = `sd-prompt-presets-${dateStr}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('JSONファイルを書き出しました');
+  };
+
+  const handleImportJson = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const parsed: unknown = JSON.parse(text);
+      if (!Array.isArray(parsed)) {
+        showToast('JSONの形式が不正です（配列ではありません）');
+        return;
+      }
+      const validItems = parsed.filter(isValidPreset).map((item, idx) => ({
+        ...item,
+        id: `import_${Date.now()}_${idx}`,
+        updatedAt: item.updatedAt || 'インポート済',
+        customPositive: typeof item.customPositive === 'string' ? item.customPositive : '',
+        customNegative: typeof item.customNegative === 'string' ? item.customNegative : '',
+      }));
+
+      if (validItems.length === 0) {
+        showToast('取り込める有効なプリセットがありませんでした');
+        return;
+      }
+      setSavedPresets((prev) => [...validItems, ...prev]);
+      showToast(`${validItems.length}件のプリセットを読み込みました`);
+    } catch {
+      showToast('JSONファイルの読み込みに失敗しました');
+    }
+  };
+
   const handleCopy = async (text: string, label: string, saveToHistory = false) => {
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      setCopyMessage(`${label}をコピーしました`);
-      setTimeout(() => setCopyMessage(''), 2000);
+      showToast(`${label}をコピーしました`);
 
       if (saveToHistory) {
         const entry: HistoryItem = {
           id: `${Date.now()}`,
-          timestamp: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }),
+          timestamp: new Date().toLocaleTimeString('ja-JP', {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
           model,
           style,
-          positive: positivePrompt,
-          negative: negativePrompt,
+          positive: activePositive,
+          negative: activeNegative,
         };
         setHistory((prev) => [entry, ...prev].slice(0, 15));
       }
     } catch {
-      setCopyMessage('クリップボードへのコピーに失敗しました');
+      showToast('クリップボードへのコピーに失敗しました');
     }
   };
 
@@ -130,6 +286,7 @@ export default function App() {
     setSelectedTags([]);
     setCustomPositive('');
     setCustomNegative('');
+    setIsManualEdit(false);
   };
 
   return (
@@ -139,7 +296,12 @@ export default function App() {
           <h1>SD Prompt Helper</h1>
           <p className="subtitle">Stable Diffusion WebUI Forge 向け（SDXL / SD1.5 / FLUX 対応）</p>
         </div>
-        {copyMessage && <div className="toast">{copyMessage}</div>}
+        <div className="header-actions">
+          {copyMessage && <div className="toast">{copyMessage}</div>}
+          <button type="button" className="btn-secondary" onClick={() => setIsHelpOpen(true)}>
+            ? 使い方
+          </button>
+        </div>
       </header>
 
       <section className="control-bar">
@@ -176,6 +338,23 @@ export default function App() {
             >
               イラスト・アニメ
             </button>
+          </div>
+        </div>
+
+        <div className="control-group sample-group">
+          <span className="group-label">3. 用途別サンプル読込</span>
+          <div className="button-row">
+            {SAMPLE_PRESETS.map((sample) => (
+              <button
+                key={sample.id}
+                type="button"
+                className="btn-sample"
+                title={sample.description}
+                onClick={() => applyConfig(sample, sample.name)}
+              >
+                {sample.name}
+              </button>
+            ))}
           </div>
         </div>
       </section>
@@ -242,7 +421,8 @@ export default function App() {
           {selectedTags.length > 0 && (
             <div className="selected-weights">
               <h3>
-                選択中タグの重み調整 {!spec.supportsWeights && <span className="badge">FLUXは重み無効</span>}
+                選択中タグの重み調整{' '}
+                {!spec.supportsWeights && <span className="badge">FLUXは重み無効</span>}
               </h3>
               <div className="weight-list">
                 {selectedTags.map((s) => {
@@ -254,9 +434,13 @@ export default function App() {
                       <div className="weight-controls">
                         {spec.supportsWeights && (
                           <>
-                            <button type="button" onClick={() => updateWeight(s.id, -0.1)}>-</button>
+                            <button type="button" onClick={() => updateWeight(s.id, -0.1)}>
+                              -
+                            </button>
                             <span className="weight-val">{s.weight.toFixed(1)}</span>
-                            <button type="button" onClick={() => updateWeight(s.id, 0.1)}>+</button>
+                            <button type="button" onClick={() => updateWeight(s.id, 0.1)}>
+                              +
+                            </button>
                           </>
                         )}
                         <button type="button" className="btn-remove" onClick={() => toggleTag(s.id)}>
@@ -294,9 +478,25 @@ export default function App() {
           </div>
         </section>
 
-        {/* 右カラム：出力とForge推奨設定 */}
+        {/* 右カラム：出力・マイプリセット・履歴 */}
         <section className="panel output-panel">
-          <h2>出力プロンプト</h2>
+          <div className="panel-head">
+            <h2>出力プロンプト</h2>
+            <label className="manual-toggle">
+              <input
+                type="checkbox"
+                checked={isManualEdit}
+                onChange={(e) => toggleManualEdit(e.target.checked)}
+              />
+              手動編集モード
+            </label>
+          </div>
+
+          {isManualEdit && (
+            <div className="manual-notice">
+              手動編集モード中です。左側のタグ変更は自動反映されません（チェックを外すと自動生成に戻ります）。
+            </div>
+          )}
 
           <div className="output-block">
             <div className="output-head">
@@ -304,12 +504,17 @@ export default function App() {
               <button
                 type="button"
                 className="btn-primary"
-                onClick={() => handleCopy(positivePrompt, 'Positive Prompt', true)}
+                onClick={() => handleCopy(activePositive, 'Positive Prompt', true)}
               >
                 コピー
               </button>
             </div>
-            <textarea readOnly rows={5} value={positivePrompt} />
+            <textarea
+              readOnly={!isManualEdit}
+              rows={5}
+              value={activePositive}
+              onChange={(e) => setManualPositive(e.target.value)}
+            />
           </div>
 
           <div className="output-block">
@@ -318,14 +523,19 @@ export default function App() {
               <button
                 type="button"
                 className="btn-secondary"
-                disabled={!spec.supportsNegative || !negativePrompt}
-                onClick={() => handleCopy(negativePrompt, 'Negative Prompt')}
+                disabled={!spec.supportsNegative || !activeNegative}
+                onClick={() => handleCopy(activeNegative, 'Negative Prompt')}
               >
                 コピー
               </button>
             </div>
             {spec.supportsNegative ? (
-              <textarea readOnly rows={4} value={negativePrompt} />
+              <textarea
+                readOnly={!isManualEdit}
+                rows={4}
+                value={activeNegative}
+                onChange={(e) => setManualNegative(e.target.value)}
+              />
             ) : (
               <div className="info-box">
                 FLUX系（標準 CFG=1.0）では Negative Prompt は無効のため、空欄のまま生成してください。
@@ -336,15 +546,96 @@ export default function App() {
           <div className="forge-spec-box">
             <h3>WebUI Forge 推奨設定（{spec.name}）</h3>
             <ul>
-              <li><strong>UI Preset:</strong> <code>{spec.uiPreset}</code></li>
-              <li><strong>推奨解像度:</strong> 正方形 {spec.recommendedSize.square} / 縦 {spec.recommendedSize.portrait} / 横 {spec.recommendedSize.landscape}</li>
-              <li><strong>Sampling steps:</strong> {spec.steps}</li>
-              <li><strong>CFG Scale:</strong> {spec.cfg}</li>
-              <li><strong>Sampler:</strong> {spec.sampler}</li>
+              <li>
+                <strong>UI Preset:</strong> <code>{spec.uiPreset}</code>
+              </li>
+              <li>
+                <strong>推奨解像度:</strong> 正方形 {spec.recommendedSize.square} / 縦{' '}
+                {spec.recommendedSize.portrait} / 横 {spec.recommendedSize.landscape}
+              </li>
+              <li>
+                <strong>Sampling steps:</strong> {spec.steps}
+              </li>
+              <li>
+                <strong>CFG Scale:</strong> {spec.cfg}
+              </li>
+              <li>
+                <strong>Sampler:</strong> {spec.sampler}
+              </li>
             </ul>
             <p className="spec-note">{spec.note}</p>
           </div>
 
+          {/* マイプリセット管理 */}
+          <div className="preset-box">
+            <div className="panel-head">
+              <h3>マイプリセット（{savedPresets.length}件）</h3>
+              <div className="preset-io-actions">
+                <button type="button" className="btn-mini" onClick={handleExportJson}>
+                  JSON保存
+                </button>
+                <button
+                  type="button"
+                  className="btn-mini"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  JSON読込
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  style={{ display: 'none' }}
+                  onChange={handleImportJson}
+                />
+              </div>
+            </div>
+
+            <div className="preset-save-row">
+              <input
+                type="text"
+                placeholder="現在の構成に名前を付けて保存..."
+                value={presetName}
+                onChange={(e) => setPresetName(e.target.value)}
+              />
+              <button type="button" className="btn-primary" onClick={handleSavePreset}>
+                保存
+              </button>
+            </div>
+
+            {savedPresets.length > 0 && (
+              <ul className="preset-list">
+                {savedPresets.map((p) => (
+                  <li key={p.id}>
+                    <div className="preset-info">
+                      <strong>{p.name}</strong>
+                      <span>
+                        {p.model.toUpperCase()} / {p.style} / {p.updatedAt}
+                      </span>
+                    </div>
+                    <div className="preset-item-actions">
+                      <button
+                        type="button"
+                        className="btn-mini"
+                        onClick={() => applyConfig(p, p.name)}
+                      >
+                        読込
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-mini btn-danger"
+                        onClick={() => handleDeletePreset(p.id)}
+                      >
+                        削除
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {/* コピー履歴 */}
           {history.length > 0 && (
             <div className="history-box">
               <div className="panel-head">
@@ -357,7 +648,9 @@ export default function App() {
                 {history.map((item) => (
                   <li key={item.id}>
                     <div className="history-meta">
-                      <span>{item.timestamp} / {item.model.toUpperCase()} / {item.style}</span>
+                      <span>
+                        {item.timestamp} / {item.model.toUpperCase()} / {item.style}
+                      </span>
                       <button
                         type="button"
                         className="btn-mini"
@@ -374,6 +667,8 @@ export default function App() {
           )}
         </section>
       </div>
+
+      <HelpModal isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
     </div>
   );
 }
