@@ -38,7 +38,6 @@ const HISTORY_KEY = 'sd_prompt_helper_history_v1';
 const PRESETS_KEY = 'sd_prompt_helper_presets_v1';
 const CHARACTERS_KEY = 'sd_prompt_helper_characters_v1';
 
-// 既存ツール群への相互リンク（必要に応じてURLを調整してください）
 const EXTERNAL_TOOLS = [
   { label: 'Nano Banana', url: 'https://pachisuro777.github.io/nano-banana-helper/' },
   { label: 'Lyria Music', url: 'https://pachisuro777.github.io/lyria-music-helper/' },
@@ -55,6 +54,10 @@ const CATEGORIES: TagCategory[] = [
   'lighting',
   'camera',
 ];
+
+const SUBJECT_TAG_IDS = new Set(
+  TAG_OPTIONS.filter((t) => t.category === 'subject').map((t) => t.id)
+);
 
 function loadStorage<T>(key: string, fallback: T): T {
   try {
@@ -100,13 +103,17 @@ export default function App() {
   const [customPositive, setCustomPositive] = useState('');
   const [customNegative, setCustomNegative] = useState('');
 
-  // Phase 2: LoRA & カラーパレット
+  // セクション開閉状態（UI統一）
+  const [isQuickTagsOpen, setIsQuickTagsOpen] = useState(true);
+  const [isToolsOpen, setIsToolsOpen] = useState(true);
+
+  // LoRA & カラーパレット
   const [loras, setLoras] = useState<LoraEntry[]>([]);
   const [loraNameInput, setLoraNameInput] = useState('');
   const [loraTriggerInput, setLoraTriggerInput] = useState('');
   const [colorTarget, setColorTarget] = useState<(typeof COLOR_TARGETS)[number]['id']>('hair');
 
-  // Phase 3: CharacterBuilder
+  // CharacterBuilder
   const [useCharacterBuilder, setUseCharacterBuilder] = useState(false);
   const [characterSpec, setCharacterSpec] = useState<CharacterSpec>(DEFAULT_CHARACTER);
   const [savedCharacters, setSavedCharacters] = useState<SavedCharacter[]>(() =>
@@ -163,6 +170,14 @@ export default function App() {
     setTimeout(() => setCopyMessage(''), 2400);
   };
 
+  // CharacterBuilder ON時は被写体タグを自動解除して衝突を防ぐ
+  const handleToggleCharacterBuilder = (enabled: boolean) => {
+    setUseCharacterBuilder(enabled);
+    if (enabled) {
+      setSelectedTags((prev) => prev.filter((t) => !SUBJECT_TAG_IDS.has(t.id)));
+    }
+  };
+
   const openTranslate = (service: 'google' | 'deepl', text: string) => {
     const q = encodeURIComponent(text.trim());
     const url =
@@ -177,6 +192,15 @@ export default function App() {
     [useCharacterBuilder, characterSpec, model]
   );
 
+  // 二重安全策：CharacterBuilder ON時はsubjectカテゴリのタグを出力から除外
+  const effectiveSelectedTags = useMemo(
+    () =>
+      useCharacterBuilder
+        ? selectedTags.filter((t) => !SUBJECT_TAG_IDS.has(t.id))
+        : selectedTags,
+    [useCharacterBuilder, selectedTags]
+  );
+
   const autoPositive = useMemo(
     () =>
       buildPositivePrompt({
@@ -188,7 +212,7 @@ export default function App() {
         eraMetaTag,
         styleMetaTag,
         characterPrompt,
-        selectedTags,
+        selectedTags: effectiveSelectedTags,
         customPositive,
         loras,
       }),
@@ -201,7 +225,7 @@ export default function App() {
       eraMetaTag,
       styleMetaTag,
       characterPrompt,
-      selectedTags,
+      effectiveSelectedTags,
       customPositive,
       loras,
     ]
@@ -250,6 +274,7 @@ export default function App() {
     setCustomPositive(cfg.customPositive ?? '');
     setCustomNegative(cfg.customNegative ?? '');
     setLoras(Array.isArray(cfg.loras) ? cfg.loras : []);
+    setUseCharacterBuilder(false);
     setIsManualEdit(false);
     showToast(`「${label}」を読み込みました`);
   };
@@ -263,6 +288,10 @@ export default function App() {
   };
 
   const toggleTag = (id: string) => {
+    if (useCharacterBuilder && SUBJECT_TAG_IDS.has(id)) {
+      showToast('詳細キャラクター設定がONのため、被写体タグは無効です');
+      return;
+    }
     setSelectedTags((prev) =>
       prev.some((t) => t.id === id)
         ? prev.filter((t) => t.id !== id)
@@ -352,7 +381,7 @@ export default function App() {
 
   const handleLoadCharacter = (char: SavedCharacter) => {
     setCharacterSpec({ ...DEFAULT_CHARACTER, ...char.spec });
-    setUseCharacterBuilder(true);
+    handleToggleCharacterBuilder(true);
     showToast(`キャラクター「${char.name}」を呼び出しました`);
   };
 
@@ -385,7 +414,7 @@ export default function App() {
       danbooruUnderscore,
       eraMetaTag,
       styleMetaTag,
-      selectedTags,
+      selectedTags: effectiveSelectedTags,
       customPositive,
       customNegative,
       loras,
@@ -579,12 +608,12 @@ export default function App() {
       </section>
 
       <div className="main-grid">
-        {/* 左カラム：タグ選択・メタオプション・CharacterBuilder・カラー・重み＆並び替え・LoRA */}
+        {/* 左カラム：入力・構築エリア（アコーディオン統一） */}
         <section className="panel">
           <div className="panel-head">
-            <h2>タグ選択</h2>
+            <h2>プロンプト構築</h2>
             <button type="button" className="btn-ghost" onClick={clearAll}>
-              選択クリア
+              すべてクリア
             </button>
           </div>
 
@@ -689,10 +718,10 @@ export default function App() {
             </div>
           )}
 
-          {/* CharacterBuilder */}
+          {/* ブロック1: CharacterBuilder */}
           <CharacterBuilder
             enabled={useCharacterBuilder}
-            onToggleEnabled={setUseCharacterBuilder}
+            onToggleEnabled={handleToggleCharacterBuilder}
             spec={characterSpec}
             onChangeSpec={setCharacterSpec}
             savedCharacters={savedCharacters}
@@ -701,179 +730,244 @@ export default function App() {
             onDeleteCharacter={handleDeleteCharacter}
           />
 
-          {CATEGORIES.map((cat) => {
-            const items = TAG_OPTIONS.filter(
-              (t) => t.category === cat && (!t.styles || t.styles.includes(style))
-            );
-            if (items.length === 0) return null;
-            return (
-              <div key={cat} className="category-block">
-                <h3>{CATEGORY_LABELS[cat]}</h3>
-                <div className="tag-list">
-                  {items.map((item) => {
-                    const active = selectedTags.some((s) => s.id === item.id);
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className={active ? 'tag-chip active' : 'tag-chip'}
-                        onClick={() => toggleTag(item.id)}
-                        title={item.tag}
-                      >
-                        {item.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-
-          {/* カラーパレット → 英語色名タグ */}
-          <div className="color-palette-box">
-            <div className="color-palette-head">
-              <h3>カラータグ挿入（英語色名へ自動変換）</h3>
-              <div className="color-target-tabs">
-                {COLOR_TARGETS.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    className={colorTarget === t.id ? 'btn-mini active-mini' : 'btn-mini'}
-                    onClick={() => setColorTarget(t.id)}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="swatch-grid">
-              {COLOR_SWATCHES.map((sw) => (
+          {/* ブロック2: クイックタグ選択（開閉統一） */}
+          <div className="collapsible-section">
+            <div className="panel-head">
+              <div className="char-title-row">
                 <button
-                  key={sw.id}
                   type="button"
-                  className="swatch-btn"
-                  title={`${sw.en} (${sw.label})`}
-                  onClick={() => insertColorTag(sw.en)}
+                  className="btn-mini"
+                  onClick={() => setIsQuickTagsOpen((prev) => !prev)}
+                  aria-expanded={isQuickTagsOpen}
                 >
-                  <span className="swatch-dot" style={{ backgroundColor: sw.hex }} />
-                  <span>{sw.label}</span>
+                  {isQuickTagsOpen ? '▼ 閉じる' : '▶ 開く'}
                 </button>
-              ))}
+                <h3>
+                  クイックタグ選択（選択中: {effectiveSelectedTags.length}件）
+                </h3>
+              </div>
             </div>
-          </div>
 
-          {/* 選択中タグの重み＆順番（前方優先制御） */}
-          {selectedTags.length > 0 && (
-            <div className="selected-weights">
-              <h3>
-                選択中タグの順番・重み調整{' '}
-                {!spec.supportsWeights && <span className="badge">FLUXは重み無効</span>}
-              </h3>
-              <div className="weight-list">
-                {selectedTags.map((s, idx) => {
-                  const opt = tagMap.get(s.id);
-                  if (!opt) return null;
+            {isQuickTagsOpen && (
+              <div className="collapsible-body">
+                {CATEGORIES.map((cat) => {
+                  const items = TAG_OPTIONS.filter(
+                    (t) => t.category === cat && (!t.styles || t.styles.includes(style))
+                  );
+                  if (items.length === 0) return null;
+                  const isLockedByCharBuilder = useCharacterBuilder && cat === 'subject';
                   return (
-                    <div key={s.id} className="weight-item">
-                      <span>
-                        <small className="order-num">{idx + 1}.</small> {opt.label}
-                      </span>
-                      <div className="weight-controls">
-                        <button
-                          type="button"
-                          disabled={idx === 0}
-                          title="上へ（優先度を上げる）"
-                          onClick={() => moveTag(idx, -1)}
-                        >
-                          ↑
-                        </button>
-                        <button
-                          type="button"
-                          disabled={idx === selectedTags.length - 1}
-                          title="下へ（優先度を下げる）"
-                          onClick={() => moveTag(idx, 1)}
-                        >
-                          ↓
-                        </button>
-                        {spec.supportsWeights && (
-                          <>
-                            <button type="button" onClick={() => updateWeight(s.id, -0.1)}>
-                              -
-                            </button>
-                            <span className="weight-val">{s.weight.toFixed(1)}</span>
-                            <button type="button" onClick={() => updateWeight(s.id, 0.1)}>
-                              +
-                            </button>
-                          </>
+                    <div
+                      key={cat}
+                      className={
+                        isLockedByCharBuilder ? 'category-block locked-category' : 'category-block'
+                      }
+                    >
+                      <h3>
+                        {CATEGORY_LABELS[cat]}
+                        {isLockedByCharBuilder && (
+                          <span className="badge">詳細キャラ設定ONのため自動無効</span>
                         )}
-                        <button type="button" className="btn-remove" onClick={() => toggleTag(s.id)}>
-                          ×
-                        </button>
+                      </h3>
+                      <div className="tag-list">
+                        {items.map((item) => {
+                          const active = effectiveSelectedTags.some((s) => s.id === item.id);
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              disabled={isLockedByCharBuilder}
+                              className={active ? 'tag-chip active' : 'tag-chip'}
+                              onClick={() => toggleTag(item.id)}
+                              title={item.tag}
+                            >
+                              {item.label}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   );
                 })}
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
-          {/* LoRAビルダー */}
-          <div className="lora-box">
-            <h3>LoRA ビルダー</h3>
-            <div className="lora-add-row">
-              <input
-                type="text"
-                placeholder="LoRA名（例: add-detail-xl）"
-                value={loraNameInput}
-                onChange={(e) => setLoraNameInput(e.target.value)}
-              />
-              <input
-                type="text"
-                placeholder="トリガーワード（任意）"
-                value={loraTriggerInput}
-                onChange={(e) => setLoraTriggerInput(e.target.value)}
-              />
-              <button type="button" className="btn-secondary" onClick={handleAddLora}>
-                追加
-              </button>
+          {/* ブロック3: カラー・順番＆重み・LoRA（開閉統一） */}
+          <div className="collapsible-section">
+            <div className="panel-head">
+              <div className="char-title-row">
+                <button
+                  type="button"
+                  className="btn-mini"
+                  onClick={() => setIsToolsOpen((prev) => !prev)}
+                  aria-expanded={isToolsOpen}
+                >
+                  {isToolsOpen ? '▼ 閉じる' : '▶ 開く'}
+                </button>
+                <h3>
+                  カラー・順番＆重み・LoRA（LoRA: {loras.filter((l) => l.enabled).length}件）
+                </h3>
+              </div>
             </div>
-            {loras.length > 0 && (
-              <div className="lora-list">
-                {loras.map((lora) => (
-                  <div key={lora.id} className={lora.enabled ? 'lora-item' : 'lora-item disabled'}>
-                    <div className="lora-item-top">
-                      <label className="lora-check">
-                        <input
-                          type="checkbox"
-                          checked={lora.enabled}
-                          onChange={() => toggleLoraEnabled(lora.id)}
-                        />
-                        <code>&lt;lora:{lora.name}:{lora.weight.toFixed(2)}&gt;</code>
-                      </label>
-                      <button
-                        type="button"
-                        className="btn-mini btn-danger"
-                        onClick={() => removeLora(lora.id)}
-                      >
-                        削除
-                      </button>
+
+            {isToolsOpen && (
+              <div className="collapsible-body">
+                {/* カラーパレット */}
+                <div className="color-palette-box no-top-border">
+                  <div className="color-palette-head">
+                    <h3>カラータグ挿入（英語色名へ自動変換）</h3>
+                    <div className="color-target-tabs">
+                      {COLOR_TARGETS.map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          className={colorTarget === t.id ? 'btn-mini active-mini' : 'btn-mini'}
+                          onClick={() => setColorTarget(t.id)}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
                     </div>
-                    <div className="lora-slider-row">
-                      <input
-                        type="range"
-                        min={-1}
-                        max={2}
-                        step={0.05}
-                        value={lora.weight}
-                        onChange={(e) => updateLoraWeight(lora.id, Number(e.target.value))}
-                      />
-                      <span className="weight-val">{lora.weight.toFixed(2)}</span>
-                    </div>
-                    {lora.trigger && (
-                      <div className="lora-trigger-note">Trigger: {lora.trigger}</div>
-                    )}
                   </div>
-                ))}
+                  <div className="swatch-grid">
+                    {COLOR_SWATCHES.map((sw) => (
+                      <button
+                        key={sw.id}
+                        type="button"
+                        className="swatch-btn"
+                        title={`${sw.en} (${sw.label})`}
+                        onClick={() => insertColorTag(sw.en)}
+                      >
+                        <span className="swatch-dot" style={{ backgroundColor: sw.hex }} />
+                        <span>{sw.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 選択中タグの重み＆順番 */}
+                {effectiveSelectedTags.length > 0 && (
+                  <div className="selected-weights">
+                    <h3>
+                      選択中タグの順番・重み調整{' '}
+                      {!spec.supportsWeights && <span className="badge">FLUXは重み無効</span>}
+                    </h3>
+                    <div className="weight-list">
+                      {effectiveSelectedTags.map((s, idx) => {
+                        const opt = tagMap.get(s.id);
+                        if (!opt) return null;
+                        return (
+                          <div key={s.id} className="weight-item">
+                            <span>
+                              <small className="order-num">{idx + 1}.</small> {opt.label}
+                            </span>
+                            <div className="weight-controls">
+                              <button
+                                type="button"
+                                disabled={idx === 0}
+                                title="上へ（優先度を上げる）"
+                                onClick={() => moveTag(idx, -1)}
+                              >
+                                ↑
+                              </button>
+                              <button
+                                type="button"
+                                disabled={idx === effectiveSelectedTags.length - 1}
+                                title="下へ（優先度を下げる）"
+                                onClick={() => moveTag(idx, 1)}
+                              >
+                                ↓
+                              </button>
+                              {spec.supportsWeights && (
+                                <>
+                                  <button type="button" onClick={() => updateWeight(s.id, -0.1)}>
+                                    -
+                                  </button>
+                                  <span className="weight-val">{s.weight.toFixed(1)}</span>
+                                  <button type="button" onClick={() => updateWeight(s.id, 0.1)}>
+                                    +
+                                  </button>
+                                </>
+                              )}
+                              <button
+                                type="button"
+                                className="btn-remove"
+                                onClick={() => toggleTag(s.id)}
+                              >
+                                ×
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* LoRAビルダー */}
+                <div className="lora-box">
+                  <h3>LoRA ビルダー</h3>
+                  <div className="lora-add-row">
+                    <input
+                      type="text"
+                      placeholder="LoRA名（例: add-detail-xl）"
+                      value={loraNameInput}
+                      onChange={(e) => setLoraNameInput(e.target.value)}
+                    />
+                    <input
+                      type="text"
+                      placeholder="トリガーワード（任意）"
+                      value={loraTriggerInput}
+                      onChange={(e) => setLoraTriggerInput(e.target.value)}
+                    />
+                    <button type="button" className="btn-secondary" onClick={handleAddLora}>
+                      追加
+                    </button>
+                  </div>
+                  {loras.length > 0 && (
+                    <div className="lora-list">
+                      {loras.map((lora) => (
+                        <div
+                          key={lora.id}
+                          className={lora.enabled ? 'lora-item' : 'lora-item disabled'}
+                        >
+                          <div className="lora-item-top">
+                            <label className="lora-check">
+                              <input
+                                type="checkbox"
+                                checked={lora.enabled}
+                                onChange={() => toggleLoraEnabled(lora.id)}
+                              />
+                              <code>&lt;lora:{lora.name}:{lora.weight.toFixed(2)}&gt;</code>
+                            </label>
+                            <button
+                              type="button"
+                              className="btn-mini btn-danger"
+                              onClick={() => removeLora(lora.id)}
+                            >
+                              削除
+                            </button>
+                          </div>
+                          <div className="lora-slider-row">
+                            <input
+                              type="range"
+                              min={-1}
+                              max={2}
+                              step={0.05}
+                              value={lora.weight}
+                              onChange={(e) => updateLoraWeight(lora.id, Number(e.target.value))}
+                            />
+                            <span className="weight-val">{lora.weight.toFixed(2)}</span>
+                          </div>
+                          {lora.trigger && (
+                            <div className="lora-trigger-note">Trigger: {lora.trigger}</div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>

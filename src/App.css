@@ -1026,3 +1026,30 @@ textarea {
   padding-bottom: 6px;
   cursor: pointer;
 }
+
+/* --- 統一アコーディオン・ロック表示スタイル --- */
+.collapsible-section {
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #0f172a;
+  border: 1px solid var(--border);
+}
+
+.collapsible-body {
+  margin-top: 10px;
+}
+
+.locked-category {
+  opacity: 0.45;
+}
+
+.locked-category .tag-chip {
+  cursor: not-allowed;
+}
+
+.no-top-border {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: none !important;
+}

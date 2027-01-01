@@ -24,15 +24,27 @@ export const DEFAULT_CHARACTER: CharacterSpec = {
   extra: '',
 };
 
+function adjustAgePronoun(ageGroup: string, gender: string): string {
+  if (!ageGroup) return '';
+  if (gender.includes('boy') || gender.includes('man')) {
+    return ageGroup.replace(/\bher\b/g, 'his');
+  }
+  if (!gender.includes('girl') && !gender.includes('woman')) {
+    return ageGroup.replace(/\bher\b/g, 'their');
+  }
+  return ageGroup;
+}
+
 export function buildCharacterPrompt(spec: CharacterSpec, model: ModelFamily): string {
   const s: CharacterSpec = { ...DEFAULT_CHARACTER, ...spec };
+  const ageGroup = adjustAgePronoun(s.ageGroup, s.gender);
 
   if (model === 'flux') {
     const isFemale = s.gender.includes('girl') || s.gender.includes('woman');
     const isMale = s.gender.includes('boy') || s.gender.includes('man');
     const subjectNoun = isFemale ? 'woman' : isMale ? 'man' : 'person';
 
-    const coreIdentity = [s.ethnicity, s.race, subjectNoun, s.occupation, s.ageGroup]
+    const coreIdentity = [s.ethnicity, s.race, subjectNoun, s.occupation, ageGroup]
       .filter(Boolean)
       .join(' ');
 
@@ -64,7 +76,7 @@ export function buildCharacterPrompt(spec: CharacterSpec, model: ModelFamily): s
   if (s.gender) tokens.push(s.gender);
   if (s.race) tokens.push(s.race);
   if (s.ethnicity) tokens.push(s.ethnicity);
-  if (s.ageGroup) tokens.push(s.ageGroup);
+  if (ageGroup) tokens.push(ageGroup);
   if (s.occupation) tokens.push(s.occupation);
   if (s.faceVibe) tokens.push(s.faceVibe);
   if (s.skinTone) tokens.push(s.skinTone);
