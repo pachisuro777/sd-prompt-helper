@@ -39,12 +39,14 @@ export default function ItemDictionaryModal({
   const [activeCategory, setActiveCategory] = useState<ItemCategory>(initialCategory);
   const [selectedGenre, setSelectedGenre] = useState<string>('すべて');
   const [query, setQuery] = useState('');
+  const [showSelectedOnly, setShowSelectedOnly] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       setActiveCategory(initialCategory);
       setSelectedGenre('すべて');
       setQuery('');
+      setShowSelectedOnly(false);
     }
   }, [isOpen, initialCategory]);
 
@@ -58,9 +60,27 @@ export default function ItemDictionaryModal({
     return ['すべて', ...Array.from(set)];
   }, [categoryItems]);
 
+  const currentTokens = useMemo(
+    () => splitTags(spec[activeCategory]),
+    [spec, activeCategory]
+  );
+
+  const currentLowerSet = useMemo(
+    () => new Set(currentTokens.map((t) => t.toLowerCase())),
+    [currentTokens]
+  );
+
+  const totalSelectedCount = useMemo(
+    () => ALL_CATEGORIES.reduce((sum, cat) => sum + splitTags(spec[cat]).length, 0),
+    [spec]
+  );
+
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     return categoryItems.filter((item) => {
+      if (showSelectedOnly && !currentLowerSet.has(item.tag.toLowerCase())) {
+        return false;
+      }
       if (selectedGenre !== 'すべて' && item.genre !== selectedGenre) return false;
       if (!q) return true;
       return (
@@ -70,13 +90,11 @@ export default function ItemDictionaryModal({
         (item.keywords?.toLowerCase().includes(q) ?? false)
       );
     });
-  }, [categoryItems, selectedGenre, query]);
+  }, [categoryItems, selectedGenre, query, showSelectedOnly, currentLowerSet]);
 
   if (!isOpen) return null;
 
   const meta = ITEM_CATEGORY_META[activeCategory];
-  const currentTokens = splitTags(spec[activeCategory]);
-  const currentLowerSet = new Set(currentTokens.map((t) => t.toLowerCase()));
 
   const handleToggleItem = (tag: string) => {
     if (!meta.multiple) {
@@ -98,14 +116,37 @@ export default function ItemDictionaryModal({
     onChangeSpec({ ...spec, [activeCategory]: '' });
   };
 
+  const handleClearAllCategories = () => {
+    onChangeSpec({
+      ...spec,
+      outfit: '',
+      footwear: '',
+      accessories: '',
+      heldItem: '',
+      extra: '',
+    });
+    setShowSelectedOnly(false);
+  };
+
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-content dict-modal" onClick={(e) => e.stopPropagation()}>
         <div className="panel-head">
           <h2>アイテム辞書（服装・小物・特徴）</h2>
-          <button type="button" className="btn-ghost" onClick={onClose}>
-            ✕ 閉じる
-          </button>
+          <div className="preset-item-actions">
+            {totalSelectedCount > 0 && (
+              <button
+                type="button"
+                className="btn-mini btn-danger"
+                onClick={handleClearAllCategories}
+              >
+                全カテゴリ一括クリア ({totalSelectedCount})
+              </button>
+            )}
+            <button type="button" className="btn-ghost" onClick={onClose}>
+              ✕ 閉じる
+            </button>
+          </div>
         </div>
 
         {/* カテゴリタブ */}
@@ -132,7 +173,7 @@ export default function ItemDictionaryModal({
 
         <p className="dict-desc">{meta.description}</p>
 
-        {/* 検索バー＆ジャンル絞り込み */}
+        {/* 検索バー・選択中フィルタ・カテゴリクリア */}
         <div className="dict-filter-bar">
           <input
             type="text"
@@ -141,6 +182,13 @@ export default function ItemDictionaryModal({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+          <button
+            type="button"
+            className={showSelectedOnly ? 'btn-mini active-mini' : 'btn-mini'}
+            onClick={() => setShowSelectedOnly((prev) => !prev)}
+          >
+            選択中のみ表示
+          </button>
           {currentTokens.length > 0 && (
             <button type="button" className="btn-mini btn-danger" onClick={handleClearCategory}>
               この項目をクリア
@@ -186,7 +234,11 @@ export default function ItemDictionaryModal({
         {/* アイテム一覧 */}
         <div className="dict-item-grid">
           {filteredItems.length === 0 ? (
-            <p className="dict-empty-note">該当するアイテムがありません。</p>
+            <p className="dict-empty-note">
+              {showSelectedOnly
+                ? 'このカテゴリで辞書から選択中のアイテムはありません。'
+                : '該当するアイテムがありません。'}
+            </p>
           ) : (
             filteredItems.map((item) => {
               const isSelected = currentLowerSet.has(item.tag.toLowerCase());
