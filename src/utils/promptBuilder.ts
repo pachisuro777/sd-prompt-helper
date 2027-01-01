@@ -5,8 +5,8 @@ import {
   QUALITY_TAGS,
   TAG_OPTIONS,
 } from '../data/presets';
-import type { ArtStyle, LoraEntry, ModelFamily, SelectedTag } from '../types/sd';
-import { normalizeToDanbooru } from './danbooruConverter';
+import type { ArtStyle, LoraEntry, ModelFamily, SelectedTag, TagDialect } from '../types/sd';
+import { normalizeTagDialect } from './danbooruConverter';
 
 function formatWeightedTag(text: string, weight: number, supportsWeights: boolean): string {
   if (!supportsWeights || Math.abs(weight - 1.0) < 0.01) {
@@ -34,8 +34,10 @@ export function buildPositivePrompt(params: {
   model: ModelFamily;
   style: ArtStyle;
   useQualityTags: boolean;
-  useDanbooruMode?: boolean;
+  tagDialect?: TagDialect;
   danbooruUnderscore?: boolean;
+  eraMetaTag?: string;
+  styleMetaTag?: string;
   characterPrompt?: string;
   selectedTags: SelectedTag[];
   customPositive: string;
@@ -45,8 +47,10 @@ export function buildPositivePrompt(params: {
     model,
     style,
     useQualityTags,
-    useDanbooruMode = false,
+    tagDialect = 'none',
     danbooruUnderscore = false,
+    eraMetaTag = '',
+    styleMetaTag = '',
     characterPrompt = '',
     selectedTags,
     customPositive,
@@ -90,6 +94,12 @@ export function buildPositivePrompt(params: {
   if (useQualityTags) {
     tokens.push(...QUALITY_TAGS[model][style]);
   }
+  if (eraMetaTag.trim()) {
+    tokens.push(eraMetaTag.trim());
+  }
+  if (styleMetaTag.trim()) {
+    tokens.push(styleMetaTag.trim());
+  }
   if (characterPrompt.trim()) {
     tokens.push(characterPrompt.trim());
   }
@@ -110,8 +120,8 @@ export function buildPositivePrompt(params: {
     tokens.push(...loraTags);
   }
 
-  if (useDanbooruMode) {
-    return normalizeToDanbooru(tokens, danbooruUnderscore).join(', ');
+  if (tagDialect !== 'none') {
+    return normalizeTagDialect(tokens, tagDialect, danbooruUnderscore).join(', ');
   }
 
   return tokens.join(', ');

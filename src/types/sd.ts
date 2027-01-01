@@ -1,5 +1,6 @@
 export type ModelFamily = 'sdxl' | 'pony' | 'sd15' | 'flux';
 export type ArtStyle = 'photoreal' | 'anime';
+export type TagDialect = 'none' | 'danbooru' | 'e621';
 
 export type TagCategory =
   | 'subject'
@@ -91,12 +92,15 @@ export interface HistoryItem {
 }
 
 export interface PromptConfig {
-  model: ModelFamily;
+model: ModelFamily;
   style: ArtStyle;
   useQualityTags: boolean;
-  useDanbooruMode?: boolean;
-  danbooruUnderscore?: boolean;
   useNegativePreset: boolean;
+  useDanbooruMode?: boolean;      // 後方互換用
+  tagDialect?: TagDialect;        // 追加: 'none' | 'danbooru' | 'e621'
+  danbooruUnderscore?: boolean;
+  eraMetaTag?: string;            // 追加: 年代メタタグ
+  styleMetaTag?: string;          // 追加: 画風メタタグ
   selectedTags: SelectedTag[];
   customPositive: string;
   customNegative: string;

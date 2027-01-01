@@ -21,9 +21,15 @@ import type {
   SavedPreset,
   SelectedTag,
   TagCategory,
+  TagDialect,
 } from './types/sd';
 import { buildCharacterPrompt, DEFAULT_CHARACTER } from './utils/characterPromptBuilder';
-import { DANBOORU_QUICK_TAGS } from './utils/danbooruConverter';
+import {
+  DANBOORU_QUICK_TAGS,
+  E621_QUICK_TAGS,
+  ERA_META_OPTIONS,
+  STYLE_META_OPTIONS,
+} from './utils/danbooruConverter';
 import { buildNegativePrompt, buildPositivePrompt } from './utils/promptBuilder';
 import { estimateTokens } from './utils/tokenEstimator';
 import './App.css';
@@ -82,8 +88,10 @@ export default function App() {
   const [style, setStyle] = useState<ArtStyle>('photoreal');
   const [useQualityTags, setUseQualityTags] = useState(true);
   const [useNegativePreset, setUseNegativePreset] = useState(true);
-  const [useDanbooruMode, setUseDanbooruMode] = useState(false);
+  const [tagDialect, setTagDialect] = useState<TagDialect>('none');
   const [danbooruUnderscore, setDanbooruUnderscore] = useState(false);
+  const [eraMetaTag, setEraMetaTag] = useState('');
+  const [styleMetaTag, setStyleMetaTag] = useState('');
   const [selectedTags, setSelectedTags] = useState<SelectedTag[]>([
     { id: '1girl_jp', weight: 1.0 },
     { id: 'exp_soft_smile', weight: 1.0 },
@@ -175,8 +183,10 @@ export default function App() {
         model,
         style,
         useQualityTags,
-        useDanbooruMode,
+        tagDialect,
         danbooruUnderscore,
+        eraMetaTag,
+        styleMetaTag,
         characterPrompt,
         selectedTags,
         customPositive,
@@ -186,8 +196,10 @@ export default function App() {
       model,
       style,
       useQualityTags,
-      useDanbooruMode,
+      tagDialect,
       danbooruUnderscore,
+      eraMetaTag,
+      styleMetaTag,
       characterPrompt,
       selectedTags,
       customPositive,
@@ -224,12 +236,16 @@ export default function App() {
   };
 
   const applyConfig = (cfg: PromptConfig, label: string) => {
+    const nextDialect: TagDialect =
+      cfg.tagDialect ?? (cfg.useDanbooruMode ? 'danbooru' : 'none');
     setModel(cfg.model);
     setStyle(cfg.style);
     setUseQualityTags(cfg.useQualityTags);
     setUseNegativePreset(cfg.useNegativePreset);
-    setUseDanbooruMode(Boolean(cfg.useDanbooruMode));
+    setTagDialect(nextDialect);
     setDanbooruUnderscore(Boolean(cfg.danbooruUnderscore));
+    setEraMetaTag(cfg.eraMetaTag ?? '');
+    setStyleMetaTag(cfg.styleMetaTag ?? '');
     setSelectedTags(cfg.selectedTags);
     setCustomPositive(cfg.customPositive ?? '');
     setCustomNegative(cfg.customNegative ?? '');
@@ -365,8 +381,10 @@ export default function App() {
       style,
       useQualityTags,
       useNegativePreset,
-      useDanbooruMode,
+      tagDialect,
       danbooruUnderscore,
+      eraMetaTag,
+      styleMetaTag,
       selectedTags,
       customPositive,
       customNegative,
@@ -416,8 +434,11 @@ export default function App() {
         ...item,
         id: `import_${Date.now()}_${idx}`,
         updatedAt: item.updatedAt || 'インポート済',
-        useDanbooruMode: Boolean(item.useDanbooruMode),
+        tagDialect:
+          item.tagDialect ?? (item.useDanbooruMode ? ('danbooru' as TagDialect) : ('none' as TagDialect)),
         danbooruUnderscore: Boolean(item.danbooruUnderscore),
+        eraMetaTag: typeof item.eraMetaTag === 'string' ? item.eraMetaTag : '',
+        styleMetaTag: typeof item.styleMetaTag === 'string' ? item.styleMetaTag : '',
         customPositive: typeof item.customPositive === 'string' ? item.customPositive : '',
         customNegative: typeof item.customNegative === 'string' ? item.customNegative : '',
         loras: Array.isArray(item.loras) ? item.loras : [],
@@ -465,8 +486,10 @@ export default function App() {
     setCustomNegative('');
     setLoras([]);
     setUseCharacterBuilder(false);
-    setUseDanbooruMode(false);
+    setTagDialect('none');
     setDanbooruUnderscore(false);
+    setEraMetaTag('');
+    setStyleMetaTag('');
     setIsManualEdit(false);
   };
 
@@ -556,7 +579,7 @@ export default function App() {
       </section>
 
       <div className="main-grid">
-        {/* 左カラム：タグ選択・CharacterBuilder・カラー・重み＆並び替え・LoRA */}
+        {/* 左カラム：タグ選択・メタオプション・CharacterBuilder・カラー・重み＆並び替え・LoRA */}
         <section className="panel">
           <div className="panel-head">
             <h2>タグ選択</h2>
@@ -584,33 +607,66 @@ export default function App() {
                 推奨ネガティブプロンプトを使用
               </label>
             )}
-            {model !== 'flux' && (
-              <label>
-                <input
-                  type="checkbox"
-                  checked={useDanbooruMode}
-                  onChange={(e) => setUseDanbooruMode(e.target.checked)}
-                />
-                Danbooruタグ最適化
-              </label>
-            )}
-            {model !== 'flux' && useDanbooruMode && (
-              <label>
-                <input
-                  type="checkbox"
-                  checked={danbooruUnderscore}
-                  onChange={(e) => setDanbooruUnderscore(e.target.checked)}
-                />
-                アンダースコア表記 (`_`)
-              </label>
-            )}
           </div>
 
-          {model !== 'flux' && useDanbooruMode && (
+          {model !== 'flux' && (
+            <div className="meta-options-bar">
+              <label>
+                タグ最適化モード
+                <select
+                  value={tagDialect}
+                  onChange={(e) => setTagDialect(e.target.value as TagDialect)}
+                >
+                  <option value="none">OFF（標準）</option>
+                  <option value="danbooru">Danbooru 最適化</option>
+                  <option value="e621">e621 最適化（獣人・ケモノ系）</option>
+                </select>
+              </label>
+
+              <label>
+                年代メタタグ
+                <select value={eraMetaTag} onChange={(e) => setEraMetaTag(e.target.value)}>
+                  {ERA_META_OPTIONS.map((o) => (
+                    <option key={o.label} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                画風メタタグ
+                <select value={styleMetaTag} onChange={(e) => setStyleMetaTag(e.target.value)}>
+                  {STYLE_META_OPTIONS.map((o) => (
+                    <option key={o.label} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {tagDialect !== 'none' && (
+                <label className="underscore-check">
+                  <input
+                    type="checkbox"
+                    checked={danbooruUnderscore}
+                    onChange={(e) => setDanbooruUnderscore(e.target.checked)}
+                  />
+                  アンダースコア (`_`)
+                </label>
+              )}
+            </div>
+          )}
+
+          {model !== 'flux' && tagDialect !== 'none' && (
             <div className="danbooru-quick-box">
-              <h3>Danbooru 定番タグ（クリックで追記）</h3>
+              <h3>
+                {tagDialect === 'e621'
+                  ? 'e621 定番タグ（クリックで追記）'
+                  : 'Danbooru 定番タグ（クリックで追記）'}
+              </h3>
               <div className="tag-list">
-                {DANBOORU_QUICK_TAGS.map((item) => (
+                {(tagDialect === 'e621' ? E621_QUICK_TAGS : DANBOORU_QUICK_TAGS).map((item) => (
                   <button
                     key={item.tag}
                     type="button"

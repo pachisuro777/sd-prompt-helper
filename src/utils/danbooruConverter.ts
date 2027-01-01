@@ -1,3 +1,5 @@
+import type { TagDialect } from '../types/sd';
+
 // 自然英語フレーズ → Danbooru準拠タグの変換辞書
 const PHRASE_TO_DANBOORU: Record<string, string> = {
   'japanese woman': 'japanese',
@@ -38,13 +40,30 @@ const PHRASE_TO_DANBOORU: Record<string, string> = {
   '35mm lens, candid photo': 'depth of field',
 };
 
-export interface DanbooruQuickTag {
+// Danbooru / 自然英語 → e621準拠タグの変換辞書
+const PHRASE_TO_E621: Record<string, string> = {
+  ...PHRASE_TO_DANBOORU,
+  '1girl': 'female',
+  '1boy': 'male',
+  'androgynous person': 'ambiguous gender',
+  'cat ears': 'feline, anthro',
+  'fox ears': 'fox, vulpine, anthro',
+  'animal ears': 'anthro',
+  'kemonomimi': 'anthro, fur',
+  'looking at viewer': 'looking at viewer',
+  'upper body': 'bust portrait',
+  'full body': 'full-length portrait',
+  'slim build': 'slim',
+  'athletic build': 'athletic',
+};
+
+export interface QuickTagOption {
   label: string;
   tag: string;
 }
 
-// DanbooruモードON時に表示する定番の構図・演出・画質タグ
-export const DANBOORU_QUICK_TAGS: DanbooruQuickTag[] = [
+// DanbooruモードON時の定番タグ
+export const DANBOORU_QUICK_TAGS: QuickTagOption[] = [
   { label: '高解像度 (absurdres)', tag: 'absurdres' },
   { label: '膝上ショット (cowboy shot)', tag: 'cowboy shot' },
   { label: '顔アップ (portrait)', tag: 'portrait' },
@@ -59,11 +78,52 @@ export const DANBOORU_QUICK_TAGS: DanbooruQuickTag[] = [
   { label: '詳細背景 (detailed background)', tag: 'detailed background' },
 ];
 
+// e621モードON時の定番タグ
+export const E621_QUICK_TAGS: QuickTagOption[] = [
+  { label: '擬人化・獣人 (anthro)', tag: 'anthro' },
+  { label: 'Pony獣人指定 (source_furry)', tag: 'source_furry' },
+  { label: '毛並み・体毛 (fur)', tag: 'fur' },
+  { label: 'ふさふさ (fluffy)', tag: 'fluffy' },
+  { label: '尻尾 (tail)', tag: 'tail' },
+  { label: '狼・犬系 (canine)', tag: 'canine' },
+  { label: '猫・虎系 (feline)', tag: 'feline' },
+  { label: '狐系 (fox)', tag: 'fox' },
+  { label: '竜・ドラゴン (dragon)', tag: 'dragon' },
+  { label: 'デジタル塗 (digital media (artwork))', tag: 'digital media (artwork)' },
+  { label: '詳細背景 (detailed background)', tag: 'detailed background' },
+  { label: '柔らかい光 (soft lighting)', tag: 'soft lighting' },
+];
+
+// 年代メタタグ（Animagine XL / Illustrious XL等向け）
+export const ERA_META_OPTIONS = [
+  { label: '指定なし', value: '' },
+  { label: '最新絵柄 (newest)', value: 'newest' },
+  { label: '近年 (recent)', value: 'recent' },
+  { label: '2024年頃 (year 2024)', value: 'year 2024' },
+  { label: '2023年頃 (year 2023)', value: 'year 2023' },
+  { label: '2010年代 (2010s)', value: '2010s' },
+  { label: '2000年代 (2000s)', value: '2000s' },
+  { label: '90年代レトロ (1990s, retro artstyle)', value: '1990s, retro artstyle' },
+  { label: '80年代レトロ (1980s, retro artstyle)', value: '1980s, retro artstyle' },
+];
+
+// 画風メタタグ
+export const STYLE_META_OPTIONS = [
+  { label: '指定なし', value: '' },
+  { label: '公式イラスト風 (official art)', value: 'official art' },
+  { label: 'アニメ塗り (anime coloring, cel)', value: 'anime coloring, cel' },
+  { label: '厚塗り・ペインタリー (painterly, impasto)', value: 'painterly, impasto' },
+  { label: 'フラット塗り (flat color)', value: 'flat color' },
+  { label: '線画・スケッチ (sketch, lineart)', value: 'sketch, lineart' },
+  { label: '水彩画風 (watercolor (medium))', value: 'watercolor (medium)' },
+  { label: '油絵風 (oil painting (medium))', value: 'oil painting (medium)' },
+  { label: 'モノクロ・漫画風 (monochrome, greyscale)', value: 'monochrome, greyscale' },
+  { label: 'ドット絵 (pixel art)', value: 'pixel art' },
+];
+
 function applyUnderscore(tag: string, useUnderscore: boolean): string {
   if (!useUnderscore) return tag;
-  // LoRA構文は変更しない
   if (tag.startsWith('<lora:')) return tag;
-  // 重み構文 (text:1.2) の中身だけ変換
   const weightMatch = tag.match(/^\((.+):([0-9.]+)\)$/);
   if (weightMatch) {
     const inner = weightMatch[1].trim().replace(/\s+/g, '_');
@@ -72,24 +132,29 @@ function applyUnderscore(tag: string, useUnderscore: boolean): string {
   return tag.trim().replace(/\s+/g, '_');
 }
 
-export function normalizeToDanbooru(rawTokens: string[], useUnderscore: boolean): string[] {
+export function normalizeTagDialect(
+  rawTokens: string[],
+  dialect: TagDialect,
+  useUnderscore: boolean
+): string[] {
+  if (dialect === 'none') return rawTokens;
+
+  const dict = dialect === 'e621' ? PHRASE_TO_E621 : PHRASE_TO_DANBOORU;
   const expanded: string[] = [];
 
   for (const raw of rawTokens) {
     const trimmed = raw.trim();
     if (!trimmed) continue;
 
-    // LoRA構文や重み構文はそのまま保持
     if (trimmed.startsWith('<lora:') || /^\(.+:[0-9.]+\)$/.test(trimmed)) {
       expanded.push(applyUnderscore(trimmed, useUnderscore));
       continue;
     }
 
-    // カンマ区切りを展開して辞書照合
     const subParts = trimmed.split(',').map((s) => s.trim()).filter(Boolean);
     for (const part of subParts) {
       const lower = part.toLowerCase();
-      const mapped = PHRASE_TO_DANBOORU[lower] ?? lower;
+      const mapped = dict[lower] ?? lower;
       const mappedParts = mapped.split(',').map((s) => s.trim()).filter(Boolean);
       for (const mp of mappedParts) {
         expanded.push(applyUnderscore(mp, useUnderscore));
@@ -97,7 +162,6 @@ export function normalizeToDanbooru(rawTokens: string[], useUnderscore: boolean)
     }
   }
 
-  // 重複排除（先頭優先を維持）
   const seen = new Set<string>();
   const unique: string[] = [];
   for (const item of expanded) {
