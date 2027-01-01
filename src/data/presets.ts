@@ -125,32 +125,72 @@ export const COLOR_SWATCHES = [
 ] as const;
 
 export const TAG_OPTIONS: TagOption[] = [
-  // 表情・視線
+  // ================= 表情・視線 (expression) =================
   { id: 'exp_soft_smile', label: '自然な微笑み', tag: 'soft natural smile', fluxPhrase: 'having a soft natural smile', category: 'expression' },
-  { id: 'exp_calm', label: '落ち着いた表情', tag: 'calm expression', fluxPhrase: 'with a calm expression', category: 'expression' },
+  { id: 'exp_bright_smile', label: '明るい笑顔', tag: 'bright happy smile, open mouth', fluxPhrase: 'smiling brightly with joy', category: 'expression' },
+  { id: 'exp_calm', label: '落ち着いた表情', tag: 'calm expression', fluxPhrase: 'with a calm composed expression', category: 'expression' },
+  { id: 'exp_serious', label: '真剣・クール', tag: 'serious expression, intense gaze', fluxPhrase: 'with a serious expression and intense gaze', category: 'expression' },
+  { id: 'exp_shy', label: '照れ・はにかみ', tag: 'shy expression, slight blush', fluxPhrase: 'looking slightly shy with a gentle blush', category: 'expression' },
+  { id: 'exp_smirk', label: '不敵な笑み', tag: 'confident smirk', fluxPhrase: 'wearing a confident smirk', category: 'expression' },
+  { id: 'exp_melancholy', label: '物憂げ・切ない', tag: 'melancholic expression, wistful', fluxPhrase: 'with a wistful, melancholic expression', category: 'expression' },
+  { id: 'exp_surprised', label: '驚き', tag: 'surprised expression, wide eyes', fluxPhrase: 'looking surprised with wide eyes', category: 'expression' },
+  { id: 'exp_closed_eyes', label: '目を閉じる', tag: 'closed eyes, peaceful expression', fluxPhrase: 'with eyes gently closed in a peaceful expression', category: 'expression' },
+  { id: 'exp_wink', label: 'ウインク', tag: 'wink, one eye closed', fluxPhrase: 'giving a playful wink', category: 'expression' },
   { id: 'exp_look_viewer', label: 'カメラ目線', tag: 'looking at viewer', fluxPhrase: 'looking directly at the camera', category: 'expression' },
   { id: 'exp_look_away', label: '視線を外す', tag: 'looking away', fluxPhrase: 'looking softly away from the camera', category: 'expression' },
+  { id: 'exp_look_back', label: '振り返り視線', tag: 'looking back over shoulder', fluxPhrase: 'looking back over their shoulder', category: 'expression' },
 
-  // ポーズ・構図
+  // ================= ポーズ・構図 (pose) =================
+  { id: 'pose_portrait', label: '顔アップ（クローズアップ）', tag: 'close-up portrait, head and shoulders', fluxPhrase: 'framed as a close-up portrait of the face and shoulders', category: 'pose' },
   { id: 'pose_upper', label: 'バストアップ（上半身）', tag: 'upper body', fluxPhrase: 'framed as an upper body shot', category: 'pose' },
+  { id: 'pose_cowboy', label: '膝上ショット（ニーアップ）', tag: 'cowboy shot', fluxPhrase: 'framed from the thighs up', category: 'pose' },
   { id: 'pose_full', label: '全身ショット', tag: 'full body, standing', fluxPhrase: 'standing upright in a full-body shot', category: 'pose' },
   { id: 'pose_sitting', label: '椅子に座る', tag: 'sitting', fluxPhrase: 'sitting comfortably', category: 'pose' },
+  { id: 'pose_walking', label: '歩く・街歩き', tag: 'walking, candid motion', fluxPhrase: 'captured mid-stride while walking', category: 'pose' },
+  { id: 'pose_leaning', label: '壁・手すりに寄りかかる', tag: 'leaning against wall', fluxPhrase: 'casually leaning against a wall', category: 'pose' },
+  { id: 'pose_arms_crossed', label: '腕を組む', tag: 'arms crossed', fluxPhrase: 'standing with arms crossed', category: 'pose' },
+  { id: 'pose_hand_on_hip', label: '腰に手を当てる', tag: 'hand on hip', fluxPhrase: 'posing with one hand on their hip', category: 'pose' },
+  { id: 'pose_waving', label: '手を振る', tag: 'waving hand', fluxPhrase: 'waving a hand warmly', category: 'pose' },
+  { id: 'pose_action', label: 'ダイナミックな動き', tag: 'dynamic pose, action pose, motion blur', fluxPhrase: 'captured in a dynamic action pose', category: 'pose' },
+  { id: 'pose_from_below', label: '煽り構図（下から）', tag: 'from below, low angle shot', fluxPhrase: 'shot from a low angle looking upward', category: 'pose' },
+  { id: 'pose_from_above', label: '俯瞰構図（上から）', tag: 'from above, high angle shot', fluxPhrase: 'shot from a high angle looking down', category: 'pose' },
 
-  // 背景・場所
+  // ================= 背景・場所 (background) =================
   { id: 'landscape_only', label: '風景のみ（人物なし）', tag: 'no humans, scenery', fluxPhrase: 'a scenic view with no people', category: 'background' },
-  { id: 'bg_cafe', label: 'おしゃれなカフェ', tag: 'cozy cafe interior, wooden table', fluxPhrase: 'inside a cozy cafe with wooden tables', category: 'background' },
-  { id: 'bg_park_sakura', label: '桜のある公園', tag: 'park, cherry blossoms, spring', fluxPhrase: 'in a park with blooming cherry blossoms', category: 'background' },
-  { id: 'bg_city_night', label: '夜の街並み・ネオン', tag: 'city street at night, bokeh lights', fluxPhrase: 'on a city street at night with soft bokeh lights', category: 'background' },
   { id: 'bg_studio', label: 'シンプル背景（スタジオ）', tag: 'simple background, soft studio backdrop', fluxPhrase: 'against a clean soft studio backdrop', category: 'background' },
+  { id: 'bg_cafe', label: 'おしゃれなカフェ', tag: 'cozy cafe interior, wooden table', fluxPhrase: 'inside a cozy cafe with wooden tables', category: 'background' },
+  { id: 'bg_room', label: '自然光の入る室内', tag: 'cozy modern room, sunlight through window', fluxPhrase: 'inside a cozy sunlit room near a window', category: 'background' },
+  { id: 'bg_library', label: '図書館・書斎', tag: 'grand library interior, bookshelves', fluxPhrase: 'in a quiet library surrounded by tall bookshelves', category: 'background' },
+  { id: 'bg_park_sakura', label: '桜のある公園', tag: 'park, cherry blossoms, spring', fluxPhrase: 'in a park with blooming cherry blossoms', category: 'background' },
+  { id: 'bg_street_day', label: '昼の街並み・商店街', tag: 'Japanese city street, daytime, clear sky', fluxPhrase: 'on a lively Japanese city street during the day', category: 'background' },
+  { id: 'bg_city_night', label: '夜の街並み・ネオン', tag: 'city street at night, bokeh lights', fluxPhrase: 'on a city street at night with soft bokeh lights', category: 'background' },
+  { id: 'bg_shrine', label: '神社・鳥居（和風）', tag: 'traditional Japanese shrine, torii gate, trees', fluxPhrase: 'at a traditional Japanese shrine with a red torii gate', category: 'background' },
+  { id: 'bg_beach', label: '海辺・ビーチ', tag: 'sandy beach, ocean waves, horizon', fluxPhrase: 'on a scenic sandy beach overlooking the ocean', category: 'background' },
+  { id: 'bg_forest', label: '緑の森・木漏れ日', tag: 'lush green forest, dappled sunlight', fluxPhrase: 'in a lush green forest with sunlight filtering through the leaves', category: 'background' },
+  { id: 'bg_fantasy_town', label: '中世ファンタジーの街', tag: 'medieval European fantasy town, cobblestone street', fluxPhrase: 'on a cobblestone street in a medieval fantasy town', category: 'background' },
+  { id: 'bg_cyberpunk', label: 'サイバーパンク都市', tag: 'futuristic cyberpunk city, neon signs, rain', fluxPhrase: 'in a rain-slicked futuristic cyberpunk city illuminated by neon signs', category: 'background' },
 
-  // 照明・雰囲気
+  // ================= 照明・雰囲気 (lighting) =================
   { id: 'light_natural', label: '自然な昼光', tag: 'soft natural lighting', fluxPhrase: 'illuminated by soft natural daylight', category: 'lighting' },
-  { id: 'light_golden', label: '夕暮れ・逆光', tag: 'golden hour, warm sunlight, rim light', fluxPhrase: 'bathed in warm golden hour sunlight', category: 'lighting' },
-  { id: 'light_cinematic', label: '映画的ライティング', tag: 'cinematic lighting, volumetric light', fluxPhrase: 'with cinematic lighting and gentle shadows', category: 'lighting' },
+  { id: 'light_golden', label: '夕暮れ・逆光', tag: 'golden hour, warm sunlight, rim light', fluxPhrase: 'bathed in warm golden hour sunlight with rim lighting', category: 'lighting' },
+  { id: 'light_blue_hour', label: '薄明・ブルーアワー', tag: 'blue hour, twilight sky, cool ambient light', fluxPhrase: 'under the cool twilight glow of blue hour', category: 'lighting' },
+  { id: 'light_cinematic', label: '映画的ライティング', tag: 'cinematic lighting, volumetric light', fluxPhrase: 'with cinematic lighting and gentle volumetric rays', category: 'lighting' },
+  { id: 'light_backlight', label: '強い逆光・レンズフレア', tag: 'strong backlighting, lens flare, glowing edges', fluxPhrase: 'with strong backlighting and subtle lens flare', category: 'lighting' },
+  { id: 'light_soft_overcast', label: '曇り空・柔らか拡散光', tag: 'overcast sky, soft diffused light, low contrast', fluxPhrase: 'under soft diffused light from an overcast sky', category: 'lighting' },
+  { id: 'light_neon', label: 'ネオン・夜景光', tag: 'neon lighting, colorful reflections, night ambiance', fluxPhrase: 'lit by vibrant neon lights and colorful night reflections', category: 'lighting' },
+  { id: 'light_rain', label: '雨・濡れた質感', tag: 'rain, wet surfaces, atmospheric mist', fluxPhrase: 'in gentle rain with glistening wet surfaces and misty air', category: 'lighting' },
+  { id: 'light_snow', label: '雪・冬の澄んだ空気', tag: 'falling snow, winter atmosphere, crisp light', fluxPhrase: 'amid gently falling snow in crisp winter air', category: 'lighting' },
+  { id: 'light_dramatic', label: 'ドラマチック陰影（明暗強）', tag: 'dramatic lighting, chiaroscuro, deep shadows', fluxPhrase: 'with dramatic high-contrast lighting and deep shadows', category: 'lighting' },
 
-  // カメラ・画風補助
-  { id: 'cam_85mm', label: '85mm ポートレートレンズ', tag: '85mm lens, shallow depth of field, bokeh', fluxPhrase: 'shot on an 85mm lens with shallow depth of field', category: 'camera', styles: ['photoreal'] },
-  { id: 'cam_35mm', label: '35mm スナップ風', tag: '35mm lens, candid photo', fluxPhrase: 'captured on a 35mm lens in a candid style', category: 'camera', styles: ['photoreal'] },
+  // ================= カメラ・画風補助 (camera) =================
+  { id: 'cam_85mm', label: '85mm ポートレートレンズ', tag: '85mm lens, shallow depth of field, bokeh', fluxPhrase: 'shot on an 85mm lens with shallow depth of field and creamy bokeh', category: 'camera', styles: ['photoreal'] },
+  { id: 'cam_50mm', label: '50mm 標準単焦点', tag: '50mm lens, natural perspective, sharp focus', fluxPhrase: 'captured on a 50mm prime lens with natural perspective', category: 'camera', styles: ['photoreal'] },
+  { id: 'cam_35mm', label: '35mm スナップ風', tag: '35mm lens, candid photo', fluxPhrase: 'captured on a 35mm lens in a candid documentary style', category: 'camera', styles: ['photoreal'] },
+  { id: 'cam_wide', label: '広角レンズ（ダイナミック）', tag: '24mm wide-angle lens, expansive background', fluxPhrase: 'shot on a 24mm wide-angle lens emphasizing the environment', category: 'camera', styles: ['photoreal'] },
+  { id: 'cam_film', label: 'フィルム写真風（粒子感）', tag: '35mm film photography, subtle film grain, analog colors', fluxPhrase: 'shot on 35mm analog film with subtle grain and warm film tones', category: 'camera', styles: ['photoreal'] },
   { id: 'cam_cel', label: 'セル塗り・くっきり線画', tag: 'cel shading, clean lineart, vibrant colors', fluxPhrase: 'featuring clean lineart, cel shading, and vibrant colors', category: 'camera', styles: ['anime'] },
-  { id: 'cam_watercolor', label: '透明水彩タッチ', tag: 'watercolor medium, soft pastel colors', fluxPhrase: 'painted in a soft watercolor style with pastel tones', category: 'camera', styles: ['anime'] },
+  { id: 'cam_painterly', label: '厚塗り・ブラシタッチ', tag: 'painterly style, rich brushstrokes, soft blending', fluxPhrase: 'rendered in a painterly digital art style with expressive brushstrokes', category: 'camera', styles: ['anime'] },
+  { id: 'cam_watercolor', label: '透明水彩タッチ', tag: 'watercolor medium, soft pastel colors', fluxPhrase: 'painted in a soft watercolor style with delicate pastel tones', category: 'camera', styles: ['anime'] },
+  { id: 'cam_key_visual', label: 'アニメ劇場版・キービジュアル風', tag: 'anime key visual, cinematic composition, intricate details', fluxPhrase: 'composed like a high-budget anime film key visual with intricate details', category: 'camera', styles: ['anime'] },
+  { id: 'cam_lineart', label: '繊細な線画・淡彩', tag: 'delicate lineart, soft muted colors, ethereal aesthetic', fluxPhrase: 'drawn with delicate lineart and soft muted colors', category: 'camera', styles: ['anime'] },
 ];
