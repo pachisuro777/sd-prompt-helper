@@ -1,20 +1,20 @@
 import type { CharacterSpec, ModelFamily } from '../types/sd';
 
 export const DEFAULT_CHARACTER: CharacterSpec = {
-  gender: '1girl, solo',
-  ageGroup: 'in her early 20s',
+  gender: '',
+  ageGroup: '',
   race: '',
-  ethnicity: 'Japanese',
+  ethnicity: '',
   occupation: '',
   faceVibe: '',
   eyeShape: '',
-  eyeColor: 'dark brown',
+  eyeColor: '',
   skinTone: '',
   makeup: '',
-  hairStyle: 'long straight hair',
+  hairStyle: '',
   bangs: '',
-  hairColor: 'black',
-  build: 'slim build',
+  hairColor: '',
+  build: '',
   bustSize: '',
   outfitPreset: '',
   outfit: '',
@@ -37,6 +37,13 @@ function adjustAgePronoun(ageGroup: string, gender: string): string {
 
 export function buildCharacterPrompt(spec: CharacterSpec, model: ModelFamily): string {
   const s: CharacterSpec = { ...DEFAULT_CHARACTER, ...spec };
+
+  // 全項目が未入力の場合は空文字を返す（FLUXでの "a solo person." 誤出力を防止）
+  const hasAnyValue = Object.values(s).some((v) => v.trim().length > 0);
+  if (!hasAnyValue) {
+    return '';
+  }
+
   const ageGroup = adjustAgePronoun(s.ageGroup, s.gender);
 
   if (model === 'flux') {

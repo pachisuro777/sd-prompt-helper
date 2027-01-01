@@ -88,10 +88,7 @@ export default function App() {
   const [danbooruUnderscore, setDanbooruUnderscore] = useState(false);
   const [eraMetaTag, setEraMetaTag] = useState('');
   const [styleMetaTag, setStyleMetaTag] = useState('');
-  const [selectedTags, setSelectedTags] = useState<SelectedTag[]>([
-    { id: 'exp_soft_smile', weight: 1.0 },
-    { id: 'light_natural', weight: 1.0 },
-  ]);
+  const [selectedTags, setSelectedTags] = useState<SelectedTag[]>([]);
   const [customPositive, setCustomPositive] = useState('');
   const [customNegative, setCustomNegative] = useState('');
 
@@ -105,7 +102,7 @@ export default function App() {
   const [loraTriggerInput, setLoraTriggerInput] = useState('');
   const [colorTarget, setColorTarget] = useState<(typeof COLOR_TARGETS)[number]['id']>('hair');
 
-  // CharacterBuilder（初期ON）
+  // CharacterBuilder（初期ON・全項目未選択）
   const [useCharacterBuilder, setUseCharacterBuilder] = useState(true);
   const [characterSpec, setCharacterSpec] = useState<CharacterSpec>(DEFAULT_CHARACTER);
   const [savedCharacters, setSavedCharacters] = useState<SavedCharacter[]>(() =>
@@ -256,6 +253,8 @@ export default function App() {
     }
     if (cfg.characterSpec) {
       setCharacterSpec({ ...DEFAULT_CHARACTER, ...cfg.characterSpec });
+    } else {
+      setCharacterSpec(DEFAULT_CHARACTER);
     }
     setSelectedTags(cfg.selectedTags.filter((t) => tagMap.has(t.id)));
     setCustomPositive(cfg.customPositive ?? '');
@@ -498,7 +497,8 @@ export default function App() {
     setCustomPositive('');
     setCustomNegative('');
     setLoras([]);
-    setUseCharacterBuilder(false);
+    setCharacterSpec(DEFAULT_CHARACTER);
+    setUseCharacterBuilder(true);
     setTagDialect('none');
     setDanbooruUnderscore(false);
     setEraMetaTag('');

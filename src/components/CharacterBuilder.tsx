@@ -13,19 +13,21 @@ interface CharacterBuilderProps {
 }
 
 const GENDER_OPTIONS = [
+  { label: '指定なし', value: '' },
   { label: '女性（1人）', value: '1girl, solo' },
   { label: '男性（1人）', value: '1boy, solo' },
   { label: '中性的（1人）', value: 'androgynous person, solo' },
 ];
 
 const AGE_OPTIONS = [
+  { label: '指定なし', value: '' },
   { label: '10代後半（学生世代）', value: 'late teens' },
   { label: '20代前半', value: 'in her early 20s' },
   { label: '20代後半', value: 'in her late 20s' },
   { label: '30代', value: 'in her 30s' },
   { label: '40代〜50代（ミドル）', value: 'middle-aged' },
   { label: '60代以上（シニア）', value: 'elderly' },
-  { label: '大人（指定なし）', value: 'adult' },
+  { label: '大人（年齢不問）', value: 'adult' },
 ];
 
 const RACE_OPTIONS = [
@@ -41,11 +43,11 @@ const RACE_OPTIONS = [
 ];
 
 const ETHNICITY_OPTIONS = [
+  { label: '指定なし（ファンタジー等）', value: '' },
   { label: '日本人', value: 'Japanese' },
   { label: '東アジア系', value: 'East Asian' },
   { label: '欧米系', value: 'Caucasian' },
   { label: 'ハーフ・ミックス', value: 'mixed ethnicity' },
-  { label: '指定なし（ファンタジー等）', value: '' },
 ];
 
 const OCCUPATION_OPTIONS = [
@@ -97,6 +99,7 @@ const MAKEUP_OPTIONS = [
 ];
 
 const HAIRSTYLE_OPTIONS = [
+  { label: '指定なし', value: '' },
   { label: 'ロングストレート', value: 'long straight hair' },
   { label: 'ロングウェーブ', value: 'long wavy hair' },
   { label: 'セミロング', value: 'medium hair' },
@@ -119,6 +122,7 @@ const BANGS_OPTIONS = [
 ];
 
 const COLOR_OPTIONS = [
+  { label: '指定なし', value: '' },
   { label: '黒', value: 'black' },
   { label: 'ダークブラウン', value: 'dark brown' },
   { label: '茶', value: 'brown' },
@@ -133,12 +137,12 @@ const COLOR_OPTIONS = [
 ];
 
 const BUILD_OPTIONS = [
+  { label: '指定なし', value: '' },
   { label: 'スリム', value: 'slim build' },
   { label: '標準', value: 'average build' },
   { label: '小柄・華奢', value: 'petite, slender build' },
   { label: '高身長・モデル体型', value: 'tall, model proportions' },
   { label: 'アスリート・引き締まった', value: 'athletic build, toned' },
-  { label: '指定なし', value: '' },
 ];
 
 const BUST_SIZE_OPTIONS = [
@@ -256,7 +260,7 @@ export default function CharacterBuilder({
               性別
               <select value={spec.gender} onChange={(e) => update('gender', e.target.value)}>
                 {GENDER_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
+                  <option key={o.label} value={o.value}>
                     {o.label}
                   </option>
                 ))}
@@ -267,7 +271,7 @@ export default function CharacterBuilder({
               年代
               <select value={spec.ageGroup} onChange={(e) => update('ageGroup', e.target.value)}>
                 {AGE_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
+                  <option key={o.label} value={o.value}>
                     {o.label}
                   </option>
                 ))}
@@ -358,7 +362,7 @@ export default function CharacterBuilder({
               瞳の色
               <select value={spec.eyeColor} onChange={(e) => update('eyeColor', e.target.value)}>
                 {COLOR_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
+                  <option key={o.label} value={o.value}>
                     {o.label}
                   </option>
                 ))}
@@ -391,7 +395,7 @@ export default function CharacterBuilder({
               髪型
               <select value={spec.hairStyle} onChange={(e) => update('hairStyle', e.target.value)}>
                 {HAIRSTYLE_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
+                  <option key={o.label} value={o.value}>
                     {o.label}
                   </option>
                 ))}
@@ -413,7 +417,7 @@ export default function CharacterBuilder({
               髪色
               <select value={spec.hairColor} onChange={(e) => update('hairColor', e.target.value)}>
                 {COLOR_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
+                  <option key={o.label} value={o.value}>
                     {o.label}
                   </option>
                 ))}
