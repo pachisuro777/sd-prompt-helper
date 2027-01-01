@@ -263,11 +263,16 @@ export default function App() {
   };
 
   const toggleTag = (id: string) => {
-    setSelectedTags((prev) =>
-      prev.some((t) => t.id === id)
-        ? prev.filter((t) => t.id !== id)
-        : [...prev, { id, weight: 1.0 }]
-    );
+    setSelectedTags((prev) => {
+      if (prev.some((t) => t.id === id)) {
+        return prev.filter((t) => t.id !== id);
+      }
+      const target = tagMap.get(id);
+      const filtered = target?.exclusiveGroup
+        ? prev.filter((t) => tagMap.get(t.id)?.exclusiveGroup !== target.exclusiveGroup)
+        : prev;
+      return [...filtered, { id, weight: 1.0 }];
+    });
   };
 
   const updateWeight = (id: string, delta: number) => {
@@ -506,7 +511,7 @@ export default function App() {
           <p className="subtitle">
             Stable Diffusion WebUI Forge 向け（SDXL / Pony / SD1.5 / FLUX 対応）
           </p>
-         </div>
+        </div>
         <div className="header-actions">
           {copyMessage && <div className="toast">{copyMessage}</div>}
           <button type="button" className="btn-secondary" onClick={() => setIsHelpOpen(true)}>

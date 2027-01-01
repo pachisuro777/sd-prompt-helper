@@ -109,7 +109,9 @@ const HAIRSTYLE_OPTIONS = [
   { label: 'ショートヘア', value: 'short hair' },
   { label: 'ウルフカット', value: 'wolf cut hair' },
   { label: 'ポニーテール', value: 'ponytail' },
+  { label: 'サイドテール', value: 'side ponytail' },
   { label: 'ツインテール', value: 'twintails' },
+  { label: 'ハーフアップ', value: 'half updo' },
   { label: 'お団子ヘア', value: 'hair bun' },
   { label: '三つ編み', value: 'braided hair' },
 ];
@@ -144,7 +146,10 @@ const BUILD_OPTIONS = [
   { label: '標準', value: 'average build' },
   { label: '小柄・華奢', value: 'petite, slender build' },
   { label: '高身長・モデル体型', value: 'tall, model proportions' },
+  { label: '曲線美・グラマー', value: 'curvy build' },
   { label: 'アスリート・引き締まった', value: 'athletic build, toned' },
+  { label: '筋肉質', value: 'muscular build' },
+  { label: 'ぽっちゃり・ふくよか', value: 'plus-size build' },
 ];
 
 const BUST_SIZE_OPTIONS = [

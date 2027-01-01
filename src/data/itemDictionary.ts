@@ -16,7 +16,7 @@ export const ITEM_CATEGORY_META: Record<
   outfit: {
     label: '服装',
     multiple: true,
-    description: 'トップス・ボトムス・アウター等を複数組み合わせて重ね着できます',
+    description: 'トップス・ボトムス・アウター・レッグウェア等を複数組み合わせて重ね着できます',
   },
   footwear: {
     label: '靴・足元',
@@ -36,13 +36,13 @@ export const ITEM_CATEGORY_META: Record<
   extra: {
     label: '固有特徴',
     multiple: true,
-    description: 'ほくろ・そばかす・傷跡・タトゥーなどの身体的特徴を複数指定できます',
+    description: 'ほくろ・そばかす・傷跡・タトゥー・髪の特徴などを複数指定できます',
   },
 };
 
 export const ITEM_DICTIONARY: DictionaryItem[] = [
   // ================= 服装 (outfit) =================
-  // 現代・カジュアル（トップス・ボトムス・ワンピ）
+  // 現代・カジュアル
   { id: 'out_tshirt', label: 'Tシャツ', tag: 't-shirt', category: 'outfit', genre: '現代・カジュアル', keywords: '半袖 カットソー' },
   { id: 'out_shirt', label: '白シャツ', tag: 'white collared shirt', category: 'outfit', genre: '現代・カジュアル', keywords: 'ワイシャツ ボタンダウン' },
   { id: 'out_blouse', label: 'ブラウス', tag: 'blouse', category: 'outfit', genre: '現代・カジュアル', keywords: 'フリル シャツ' },
@@ -53,7 +53,6 @@ export const ITEM_DICTIONARY: DictionaryItem[] = [
   { id: 'out_turtleneck', label: 'タートルネック', tag: 'turtleneck sweater', category: 'outfit', genre: '現代・カジュアル', keywords: 'ハイネック ニット' },
   { id: 'out_cardigan', label: 'カーディガン', tag: 'cardigan', category: 'outfit', genre: '現代・カジュアル', keywords: '羽織り ニット' },
   { id: 'out_hoodie', label: 'パーカー（フーディ）', tag: 'hoodie', category: 'outfit', genre: '現代・カジュアル', keywords: 'スウェット ストリート' },
-  { id: 'out_track_jacket', label: 'ジャージ（トラックジャケット）', tag: 'track jacket', category: 'outfit', genre: '現代・カジュアル', keywords: 'スポーツ 部屋着' },
   { id: 'out_jeans', label: 'デニム・ジーンズ', tag: 'denim jeans', category: 'outfit', genre: '現代・カジュアル', keywords: 'ズボン パンツ' },
   { id: 'out_wide_pants', label: 'ワイドパンツ', tag: 'wide-leg pants', category: 'outfit', genre: '現代・カジュアル', keywords: 'ズボン ゆったり' },
   { id: 'out_chinos', label: 'チノパン', tag: 'chino pants', category: 'outfit', genre: '現代・カジュアル', keywords: 'ズボン ベージュ' },
@@ -65,6 +64,17 @@ export const ITEM_DICTIONARY: DictionaryItem[] = [
   { id: 'out_long_skirt', label: 'ロングスカート', tag: 'long skirt', category: 'outfit', genre: '現代・カジュアル', keywords: 'マキシスカート' },
   { id: 'out_onepiece', label: 'ワンピース（夏向け）', tag: 'sundress', category: 'outfit', genre: '現代・カジュアル', keywords: 'サマードレス' },
   { id: 'out_knit_dress', label: 'ニットワンピース', tag: 'sweater dress', category: 'outfit', genre: '現代・カジュアル', keywords: '秋冬 ワンピ' },
+
+  // レッグウェア・部屋着・スポーツ・水着
+  { id: 'out_thighhighs', label: 'ニーハイソックス', tag: 'thighhighs', category: 'outfit', genre: 'レッグウェア・部屋着・スポーツ', keywords: '絶対領域 靴下' },
+  { id: 'out_pantyhose', label: '黒タイツ・ストッキング', tag: 'black pantyhose', category: 'outfit', genre: 'レッグウェア・部屋着・スポーツ', keywords: 'タイツ レッグウェア' },
+  { id: 'out_knee_socks', label: 'ハイソックス', tag: 'knee-high socks', category: 'outfit', genre: 'レッグウェア・部屋着・スポーツ', keywords: '靴下 制服' },
+  { id: 'out_pajamas', label: 'パジャマ（部屋着）', tag: 'pajamas', category: 'outfit', genre: 'レッグウェア・部屋着・スポーツ', keywords: '寝間着 ルームウェア' },
+  { id: 'out_loungewear', label: 'ルームウェア（スウェット上下）', tag: 'cozy loungewear, sweatpants', category: 'outfit', genre: 'レッグウェア・部屋着・スポーツ', keywords: '部屋着' },
+  { id: 'out_track_jacket', label: 'ジャージ（トラックジャケット）', tag: 'track jacket', category: 'outfit', genre: 'レッグウェア・部屋着・スポーツ', keywords: 'スポーツ 部屋着' },
+  { id: 'out_sportswear', label: 'スポーツウェア・トレーニング服', tag: 'athletic sportswear', category: 'outfit', genre: 'レッグウェア・部屋着・スポーツ', keywords: 'ジム ランニング' },
+  { id: 'out_swimsuit', label: '水着（ワンピース等）', tag: 'swimsuit', category: 'outfit', genre: 'レッグウェア・部屋着・スポーツ', keywords: '海 プール 夏' },
+  { id: 'out_bikini', label: 'ビキニ', tag: 'bikini', category: 'outfit', genre: 'レッグウェア・部屋着・スポーツ', keywords: '水着 海 夏' },
 
   // アウター・防寒
   { id: 'out_trench', label: 'トレンチコート', tag: 'trench coat', category: 'outfit', genre: 'アウター・防寒', keywords: '春 秋 コート' },
@@ -136,7 +146,6 @@ export const ITEM_DICTIONARY: DictionaryItem[] = [
   { id: 'fw_barefoot', label: '裸足', tag: 'barefoot', category: 'footwear', genre: '和装・ファンタジー', keywords: '素足' },
 
   // ================= アクセサリー (accessories) =================
-  // 顔・頭部
   { id: 'acc_glasses', label: '眼鏡（メガネ）', tag: 'glasses', category: 'accessories', genre: '顔・頭部', keywords: 'めがね' },
   { id: 'acc_round_glasses', label: '丸眼鏡', tag: 'round glasses', category: 'accessories', genre: '顔・頭部', keywords: 'レトロ メガネ' },
   { id: 'acc_under_rim', label: 'アンダーリム眼鏡', tag: 'under-rim eyewear', category: 'accessories', genre: '顔・頭部', keywords: '下フレーム メガネ' },
@@ -155,8 +164,6 @@ export const ITEM_DICTIONARY: DictionaryItem[] = [
   { id: 'acc_headband', label: 'カチューシャ', tag: 'hairband', category: 'accessories', genre: '顔・頭部', keywords: 'ヘッドバンド' },
   { id: 'acc_tiara', label: 'ティアラ・サークレット', tag: 'silver tiara', category: 'accessories', genre: '顔・頭部', keywords: '王冠 姫' },
   { id: 'acc_veil', label: 'ベール（ヴェール）', tag: 'sheer veil', category: 'accessories', genre: '顔・頭部', keywords: '花嫁 神秘的' },
-
-  // 耳・首・手元
   { id: 'acc_earrings', label: 'イヤリング・ピアス', tag: 'silver earrings', category: 'accessories', genre: '耳・首・手元', keywords: '耳飾り' },
   { id: 'acc_hoop_earrings', label: 'フープピアス', tag: 'gold hoop earrings', category: 'accessories', genre: '耳・首・手元', keywords: 'リングピアス' },
   { id: 'acc_necklace', label: 'ネックレス', tag: 'delicate necklace', category: 'accessories', genre: '耳・首・手元', keywords: 'ペンダント' },
@@ -169,8 +176,6 @@ export const ITEM_DICTIONARY: DictionaryItem[] = [
   { id: 'acc_lace_gloves', label: 'レース手袋', tag: 'lace gloves', category: 'accessories', genre: '耳・首・手元', keywords: 'ゴシック ドレス' },
   { id: 'acc_fingerless', label: '指抜きグローブ', tag: 'fingerless gloves', category: 'accessories', genre: '耳・首・手元', keywords: 'ストリート 冒険者' },
   { id: 'acc_gauntlets', label: '籠手（ガントレット）', tag: 'armored gauntlets', category: 'accessories', genre: '耳・首・手元', keywords: '鎧 騎士' },
-
-  // バッグ・携帯
   { id: 'acc_shoulder_bag', label: 'ショルダーバッグ', tag: 'shoulder bag', category: 'accessories', genre: 'バッグ・携帯', keywords: '鞄 かばん' },
   { id: 'acc_backpack', label: 'リュックサック', tag: 'backpack', category: 'accessories', genre: 'バッグ・携帯', keywords: 'バックパック' },
   { id: 'acc_tote', label: 'トートバッグ', tag: 'canvas tote bag', category: 'accessories', genre: 'バッグ・携帯', keywords: 'エコバッグ' },
@@ -179,7 +184,6 @@ export const ITEM_DICTIONARY: DictionaryItem[] = [
   { id: 'acc_belt_pouch', label: '腰ポーチ・ベルトポーチ', tag: 'leather belt pouch', category: 'accessories', genre: 'バッグ・携帯', keywords: '冒険者 ファンタジー' },
 
   // ================= 持ち物 (heldItem) =================
-  // 日常・現代
   { id: 'held_coffee', label: 'コーヒーカップ', tag: 'coffee cup', category: 'heldItem', genre: '日常・現代', keywords: 'カフェ 飲み物' },
   { id: 'held_phone', label: 'スマートフォン', tag: 'smartphone', category: 'heldItem', genre: '日常・現代', keywords: 'スマホ 携帯' },
   { id: 'held_book', label: '本・小説', tag: 'open book', category: 'heldItem', genre: '日常・現代', keywords: '読書' },
@@ -191,16 +195,12 @@ export const ITEM_DICTIONARY: DictionaryItem[] = [
   { id: 'held_shopping', label: 'ショッピングバッグ（紙袋）', tag: 'paper shopping bag', category: 'heldItem', genre: '日常・現代', keywords: '買い物' },
   { id: 'held_guitar', label: 'アコースティックギター', tag: 'acoustic guitar', category: 'heldItem', genre: '日常・現代', keywords: '楽器 音楽' },
   { id: 'held_violin', label: 'バイオリン', tag: 'violin', category: 'heldItem', genre: '日常・現代', keywords: '楽器 クラシック' },
-
-  // 和装・伝統
   { id: 'held_wagasa', label: '和傘（番傘）', tag: 'traditional Japanese paper umbrella', category: 'heldItem', genre: '和装・伝統', keywords: '着物 雨 和風' },
   { id: 'held_fan', label: '扇子（せんす）', tag: 'folding fan', category: 'heldItem', genre: '和装・伝統', keywords: '和装 夏' },
   { id: 'held_uchiwa', label: '団扇（うちわ）', tag: 'Japanese round uchiwa fan', category: 'heldItem', genre: '和装・伝統', keywords: '浴衣 夏祭り' },
   { id: 'held_chochin', label: '提灯（ちょうちん）', tag: 'glowing Japanese paper lantern', category: 'heldItem', genre: '和装・伝統', keywords: '夜 祭り 和風' },
   { id: 'held_katana', label: '日本刀（カタナ）', tag: 'katana', category: 'heldItem', genre: '和装・伝統', keywords: '侍 剣 武器' },
   { id: 'held_scroll', label: '巻物（まきもの）', tag: 'ancient scroll', category: 'heldItem', genre: '和装・伝統', keywords: '忍者 術' },
-
-  // ファンタジー・武器
   { id: 'held_sword', label: '片手剣・ロングソード', tag: 'longsword', category: 'heldItem', genre: 'ファンタジー・武器', keywords: '騎士 剣' },
   { id: 'held_greatsword', label: '大剣（グレートソード）', tag: 'ornate greatsword', category: 'heldItem', genre: 'ファンタジー・武器', keywords: '両手剣 武器' },
   { id: 'held_dagger', label: '短剣（ダガー）', tag: 'dagger', category: 'heldItem', genre: 'ファンタジー・武器', keywords: 'ナイフ 盗賊' },
@@ -213,7 +213,6 @@ export const ITEM_DICTIONARY: DictionaryItem[] = [
   { id: 'held_lantern', label: 'ランタン', tag: 'glowing lantern', category: 'heldItem', genre: 'ファンタジー・武器', keywords: '灯り 冒険者' },
 
   // ================= 固有特徴 (extra) =================
-  // 顔・肌の特徴
   { id: 'ext_mole_eye', label: '泣きぼくろ（目元のほくろ）', tag: 'mole under eye', category: 'extra', genre: '顔・肌', keywords: 'ホクロ' },
   { id: 'ext_mole_mouth', label: '口元のほくろ', tag: 'mole under mouth', category: 'extra', genre: '顔・肌', keywords: 'ホクロ' },
   { id: 'ext_freckles', label: 'そばかす', tag: 'freckles', category: 'extra', genre: '顔・肌', keywords: 'ソバカス' },
@@ -223,8 +222,6 @@ export const ITEM_DICTIONARY: DictionaryItem[] = [
   { id: 'ext_blush', label: '軽い頬染め', tag: 'light blush', category: 'extra', genre: '顔・肌', keywords: 'チーク 赤面' },
   { id: 'ext_fang', label: '八重歯・小さな牙', tag: 'small fang', category: 'extra', genre: '顔・肌', keywords: '吸血鬼 牙' },
   { id: 'ext_face_paint', label: 'フェイスペイント・紋様', tag: 'tribal face paint', category: 'extra', genre: '顔・肌', keywords: '化粧 模様' },
-
-  // 瞳・特殊特徴
   { id: 'ext_heterochromia', label: 'オッドアイ（左右異色瞳）', tag: 'heterochromia', category: 'extra', genre: '瞳・特殊', keywords: '異色瞳' },
   { id: 'ext_glowing_eyes', label: '光る瞳', tag: 'glowing eyes', category: 'extra', genre: '瞳・特殊', keywords: '発光 魔法' },
   { id: 'ext_slit_pupils', label: '縦長瞳孔（猫目・竜目）', tag: 'slit pupils', category: 'extra', genre: '瞳・特殊', keywords: '獣人 ドラゴン' },
@@ -232,8 +229,10 @@ export const ITEM_DICTIONARY: DictionaryItem[] = [
   { id: 'ext_eyepatch', label: '眼帯', tag: 'eyepatch', category: 'extra', genre: '瞳・特殊', keywords: '中二 海賊' },
   { id: 'ext_bandage', label: '頬の絆創膏', tag: 'bandage on cheek', category: 'extra', genre: '瞳・特殊', keywords: 'ばんそうこう' },
   { id: 'ext_nose_bandage', label: '鼻の絆創膏', tag: 'bandage on nose', category: 'extra', genre: '瞳・特殊', keywords: 'ばんそうこう 元気' },
-
-  // タトゥー・装飾・その他
+  { id: 'ext_gradient_hair', label: 'グラデーションヘア', tag: 'gradient hair', category: 'extra', genre: '髪の特徴', keywords: 'インナーカラー 染め' },
+  { id: 'ext_multicolored_hair', label: 'インナーカラー・メッシュ', tag: 'multicolored hair, streaked hair', category: 'extra', genre: '髪の特徴', keywords: 'ハイライト 染め' },
+  { id: 'ext_wet_hair', label: '濡れ髪', tag: 'wet hair', category: 'extra', genre: '髪の特徴', keywords: '雨 風呂 水' },
+  { id: 'ext_ahoge', label: 'アホ毛', tag: 'ahoge', category: 'extra', genre: '髪の特徴', keywords: 'アニメ 髪' },
   { id: 'ext_tattoo_arm', label: '腕のタトゥー', tag: 'tattoo on arm', category: 'extra', genre: 'タトゥー・その他', keywords: '刺青' },
   { id: 'ext_tattoo_neck', label: '首元のタトゥー', tag: 'neck tattoo', category: 'extra', genre: 'タトゥー・その他', keywords: '刺青' },
   { id: 'ext_glowing_runes', label: '光るルーン紋章（肌）', tag: 'glowing magical runes on skin', category: 'extra', genre: 'タトゥー・その他', keywords: '魔法 ファンタジー' },

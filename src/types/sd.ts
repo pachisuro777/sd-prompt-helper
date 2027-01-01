@@ -16,6 +16,7 @@ export interface TagOption {
   fluxPhrase?: string;
   category: TagCategory;
   styles?: ArtStyle[];
+  exclusiveGroup?: string;
 }
 
 export interface SelectedTag {
