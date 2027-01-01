@@ -4,6 +4,7 @@ import {
   ITEM_DICTIONARY,
   type ItemCategory,
 } from '../data/itemDictionary';
+import { useScrollLock } from '../hooks/useScrollLock';
 import type { CharacterSpec } from '../types/sd';
 
 interface ItemDictionaryModalProps {
@@ -36,6 +37,8 @@ export default function ItemDictionaryModal({
   onChangeSpec,
   onClose,
 }: ItemDictionaryModalProps) {
+  useScrollLock(isOpen);
+
   const [activeCategory, setActiveCategory] = useState<ItemCategory>(initialCategory);
   const [selectedGenre, setSelectedGenre] = useState<string>('すべて');
   const [query, setQuery] = useState('');

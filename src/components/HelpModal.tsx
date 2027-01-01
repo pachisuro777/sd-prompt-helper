@@ -1,9 +1,13 @@
+import { useScrollLock } from '../hooks/useScrollLock';
+
 interface HelpModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
 export default function HelpModal({ isOpen, onClose }: HelpModalProps) {
+  useScrollLock(isOpen);
+
   if (!isOpen) return null;
 
   return (
