@@ -6,6 +6,7 @@ import {
   TAG_OPTIONS,
 } from '../data/presets';
 import type { ArtStyle, LoraEntry, ModelFamily, SelectedTag } from '../types/sd';
+import { normalizeToDanbooru } from './danbooruConverter';
 
 function formatWeightedTag(text: string, weight: number, supportsWeights: boolean): string {
   if (!supportsWeights || Math.abs(weight - 1.0) < 0.01) {
@@ -33,6 +34,8 @@ export function buildPositivePrompt(params: {
   model: ModelFamily;
   style: ArtStyle;
   useQualityTags: boolean;
+  useDanbooruMode?: boolean;
+  danbooruUnderscore?: boolean;
   characterPrompt?: string;
   selectedTags: SelectedTag[];
   customPositive: string;
@@ -42,11 +45,14 @@ export function buildPositivePrompt(params: {
     model,
     style,
     useQualityTags,
+    useDanbooruMode = false,
+    danbooruUnderscore = false,
     characterPrompt = '',
     selectedTags,
     customPositive,
     loras = [],
   } = params;
+
   const spec = MODEL_SPECS[model];
   const optionMap = new Map(TAG_OPTIONS.map((t) => [t.id, t]));
   const { triggers, tags: loraTags } = buildLoraTokens(loras);
@@ -102,6 +108,10 @@ export function buildPositivePrompt(params: {
   }
   if (loraTags.length > 0) {
     tokens.push(...loraTags);
+  }
+
+  if (useDanbooruMode) {
+    return normalizeToDanbooru(tokens, danbooruUnderscore).join(', ');
   }
 
   return tokens.join(', ');

@@ -141,6 +141,13 @@ const BUILD_OPTIONS = [
   { label: '指定なし', value: '' },
 ];
 
+const BUST_SIZE_OPTIONS = [
+  { label: '指定なし', value: '' },
+  { label: '控えめ（スレンダー）', value: 'small breasts' },
+  { label: '標準', value: 'medium breasts' },
+  { label: '大きめ（グラマラス）', value: 'large breasts' },
+];
+
 const OUTFIT_PRESET_OPTIONS = [
   { label: '指定なし（自由入力のみ）', value: '' },
   { label: 'きれいめカジュアル', value: 'refined modern casual clothes' },
@@ -243,7 +250,7 @@ export default function CharacterBuilder({
             </p>
           )}
 
-          <div className="char-subhead">基本・種族・職業</div>
+          <div className="char-subhead">基本・種族・職業・体型</div>
           <div className="char-grid">
             <label>
               性別
@@ -304,6 +311,17 @@ export default function CharacterBuilder({
               体型
               <select value={spec.build} onChange={(e) => update('build', e.target.value)}>
                 {BUILD_OPTIONS.map((o) => (
+                  <option key={o.label} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              バストサイズ（体格）
+              <select value={spec.bustSize} onChange={(e) => update('bustSize', e.target.value)}>
+                {BUST_SIZE_OPTIONS.map((o) => (
                   <option key={o.label} value={o.value}>
                     {o.label}
                   </option>

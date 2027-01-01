@@ -48,6 +48,7 @@ export interface CharacterSpec {
   bangs: string;
   hairColor: string;
   build: string;
+  bustSize: string;
   outfitPreset: string;
   outfit: string;
   footwear: string;
@@ -93,6 +94,8 @@ export interface PromptConfig {
   model: ModelFamily;
   style: ArtStyle;
   useQualityTags: boolean;
+  useDanbooruMode?: boolean;
+  danbooruUnderscore?: boolean;
   useNegativePreset: boolean;
   selectedTags: SelectedTag[];
   customPositive: string;

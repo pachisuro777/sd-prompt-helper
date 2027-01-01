@@ -15,6 +15,7 @@ export const DEFAULT_CHARACTER: CharacterSpec = {
   bangs: '',
   hairColor: 'black',
   build: 'slim build',
+  bustSize: '',
   outfitPreset: '',
   outfit: '',
   footwear: '',
@@ -40,6 +41,7 @@ export function buildCharacterPrompt(spec: CharacterSpec, model: ModelFamily): s
     if (s.skinTone) details.push(s.skinTone);
     if (s.makeup) details.push(s.makeup);
     if (s.build) details.push(`a ${s.build}`);
+    if (s.bustSize) details.push(s.bustSize);
 
     const hairParts = [s.hairColor, s.hairStyle, s.bangs].filter(Boolean);
     if (hairParts.length > 0) details.push(`having ${hairParts.join(', ')}`);
@@ -68,6 +70,7 @@ export function buildCharacterPrompt(spec: CharacterSpec, model: ModelFamily): s
   if (s.skinTone) tokens.push(s.skinTone);
   if (s.makeup) tokens.push(s.makeup);
   if (s.build) tokens.push(s.build);
+  if (s.bustSize) tokens.push(s.bustSize);
 
   if (s.hairColor && s.hairStyle) {
     tokens.push(`${s.hairColor} ${s.hairStyle}`);

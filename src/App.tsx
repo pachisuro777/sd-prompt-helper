@@ -22,6 +22,7 @@ import type {
   TagCategory,
 } from './types/sd';
 import { buildCharacterPrompt, DEFAULT_CHARACTER } from './utils/characterPromptBuilder';
+import { DANBOORU_QUICK_TAGS } from './utils/danbooruConverter';
 import { buildNegativePrompt, buildPositivePrompt } from './utils/promptBuilder';
 import './App.css';
 
@@ -79,6 +80,8 @@ export default function App() {
   const [style, setStyle] = useState<ArtStyle>('photoreal');
   const [useQualityTags, setUseQualityTags] = useState(true);
   const [useNegativePreset, setUseNegativePreset] = useState(true);
+  const [useDanbooruMode, setUseDanbooruMode] = useState(false);
+  const [danbooruUnderscore, setDanbooruUnderscore] = useState(false);
   const [selectedTags, setSelectedTags] = useState<SelectedTag[]>([
     { id: '1girl_jp', weight: 1.0 },
     { id: 'exp_soft_smile', weight: 1.0 },
@@ -150,6 +153,15 @@ export default function App() {
     setTimeout(() => setCopyMessage(''), 2400);
   };
 
+  const openTranslate = (service: 'google' | 'deepl', text: string) => {
+    const q = encodeURIComponent(text.trim());
+    const url =
+      service === 'google'
+        ? `https://translate.google.co.jp/?sl=ja&tl=en&text=${q}&op=translate`
+        : `https://www.deepl.com/ja/translator#ja/en/${q}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
   const characterPrompt = useMemo(
     () => (useCharacterBuilder ? buildCharacterPrompt(characterSpec, model) : ''),
     [useCharacterBuilder, characterSpec, model]
@@ -161,12 +173,24 @@ export default function App() {
         model,
         style,
         useQualityTags,
+        useDanbooruMode,
+        danbooruUnderscore,
         characterPrompt,
         selectedTags,
         customPositive,
         loras,
       }),
-    [model, style, useQualityTags, characterPrompt, selectedTags, customPositive, loras]
+    [
+      model,
+      style,
+      useQualityTags,
+      useDanbooruMode,
+      danbooruUnderscore,
+      characterPrompt,
+      selectedTags,
+      customPositive,
+      loras,
+    ]
   );
 
   const autoNegative = useMemo(
@@ -192,6 +216,8 @@ export default function App() {
     setStyle(cfg.style);
     setUseQualityTags(cfg.useQualityTags);
     setUseNegativePreset(cfg.useNegativePreset);
+    setUseDanbooruMode(Boolean(cfg.useDanbooruMode));
+    setDanbooruUnderscore(Boolean(cfg.danbooruUnderscore));
     setSelectedTags(cfg.selectedTags);
     setCustomPositive(cfg.customPositive ?? '');
     setCustomNegative(cfg.customNegative ?? '');
@@ -327,6 +353,8 @@ export default function App() {
       style,
       useQualityTags,
       useNegativePreset,
+      useDanbooruMode,
+      danbooruUnderscore,
       selectedTags,
       customPositive,
       customNegative,
@@ -376,6 +404,8 @@ export default function App() {
         ...item,
         id: `import_${Date.now()}_${idx}`,
         updatedAt: item.updatedAt || 'インポート済',
+        useDanbooruMode: Boolean(item.useDanbooruMode),
+        danbooruUnderscore: Boolean(item.danbooruUnderscore),
         customPositive: typeof item.customPositive === 'string' ? item.customPositive : '',
         customNegative: typeof item.customNegative === 'string' ? item.customNegative : '',
         loras: Array.isArray(item.loras) ? item.loras : [],
@@ -423,6 +453,8 @@ export default function App() {
     setCustomNegative('');
     setLoras([]);
     setUseCharacterBuilder(false);
+    setUseDanbooruMode(false);
+    setDanbooruUnderscore(false);
     setIsManualEdit(false);
   };
 
@@ -540,9 +572,56 @@ export default function App() {
                 推奨ネガティブプロンプトを使用
               </label>
             )}
+            {model !== 'flux' && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={useDanbooruMode}
+                  onChange={(e) => setUseDanbooruMode(e.target.checked)}
+                />
+                Danbooruタグ最適化
+              </label>
+            )}
+            {model !== 'flux' && useDanbooruMode && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={danbooruUnderscore}
+                  onChange={(e) => setDanbooruUnderscore(e.target.checked)}
+                />
+                アンダースコア表記 (`_`)
+              </label>
+            )}
           </div>
 
-          {/* Phase 3: CharacterBuilder */}
+          {model !== 'flux' && useDanbooruMode && (
+            <div className="danbooru-quick-box">
+              <h3>Danbooru 定番タグ（クリックで追記）</h3>
+              <div className="tag-list">
+                {DANBOORU_QUICK_TAGS.map((item) => (
+                  <button
+                    key={item.tag}
+                    type="button"
+                    className="tag-chip"
+                    onClick={() => {
+                      setCustomPositive((prev) => {
+                        const trimmed = prev.trim();
+                        if (!trimmed) return item.tag;
+                        return trimmed.endsWith(',')
+                          ? `${trimmed} ${item.tag}`
+                          : `${trimmed}, ${item.tag}`;
+                      });
+                      showToast(`「${item.tag}」を追記しました`);
+                    }}
+                  >
+                    + {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* CharacterBuilder */}
           <CharacterBuilder
             enabled={useCharacterBuilder}
             onToggleEnabled={setUseCharacterBuilder}
@@ -733,17 +812,53 @@ export default function App() {
 
           <div className="custom-inputs">
             <label>
-              自由追記（Positive / 英語）
+              <div className="input-label-row">
+                <span>自由追記（Positive / 英語）</span>
+                <div className="translate-actions">
+                  <button
+                    type="button"
+                    className="btn-mini"
+                    onClick={() => openTranslate('google', customPositive)}
+                  >
+                    Google翻訳 ↗
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-mini"
+                    onClick={() => openTranslate('deepl', customPositive)}
+                  >
+                    DeepL ↗
+                  </button>
+                </div>
+              </div>
               <input
                 type="text"
-                placeholder="例: holding a coffee cup, wearing glasses"
+                placeholder="英語を入力（日本語を入れて右の翻訳ボタンも可）"
                 value={customPositive}
                 onChange={(e) => setCustomPositive(e.target.value)}
               />
             </label>
             {spec.supportsNegative && (
               <label>
-                自由追記（Negative / 英語）
+                <div className="input-label-row">
+                  <span>自由追記（Negative / 英語）</span>
+                  <div className="translate-actions">
+                    <button
+                      type="button"
+                      className="btn-mini"
+                      onClick={() => openTranslate('google', customNegative)}
+                    >
+                      Google翻訳 ↗
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-mini"
+                      onClick={() => openTranslate('deepl', customNegative)}
+                    >
+                      DeepL ↗
+                    </button>
+                  </div>
+                </div>
                 <input
                   type="text"
                   placeholder="例: monochrome, hat"
