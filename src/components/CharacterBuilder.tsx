@@ -31,6 +31,7 @@ const AGE_OPTIONS = [
 
 const RACE_OPTIONS = [
   { label: '指定なし', value: '' },
+  { label: '人間', value: 'human' },
   { label: 'エルフ（尖り耳）', value: 'elf, pointy ears' },
   { label: 'ダークエルフ', value: 'dark elf, pointy ears, dark skin' },
   { label: '獣人・猫耳（ケモミミ）', value: 'cat ears, animal ears, kemonomimi' },

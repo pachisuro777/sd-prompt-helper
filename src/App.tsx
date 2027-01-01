@@ -38,12 +38,6 @@ const HISTORY_KEY = 'sd_prompt_helper_history_v1';
 const PRESETS_KEY = 'sd_prompt_helper_presets_v1';
 const CHARACTERS_KEY = 'sd_prompt_helper_characters_v1';
 
-const EXTERNAL_TOOLS = [
-  { label: 'Nano Banana', url: 'https://pachisuro777.github.io/nano-banana-helper/' },
-  { label: 'Lyria Music', url: 'https://pachisuro777.github.io/lyria-music-helper/' },
-  { label: 'VRoid 2D', url: 'https://pachisuro777.github.io/vroid-2d-tool/' },
-];
-
 const CATEGORIES: TagCategory[] = [
   'expression',
   'pose',
@@ -512,20 +506,7 @@ export default function App() {
           <p className="subtitle">
             Stable Diffusion WebUI Forge 向け（SDXL / Pony / SD1.5 / FLUX 対応）
           </p>
-          <nav className="tool-links" aria-label="関連ツール">
-            {EXTERNAL_TOOLS.map((tool) => (
-              <a
-                key={tool.label}
-                href={tool.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="tool-link-chip"
-              >
-                {tool.label} ↗
-              </a>
-            ))}
-          </nav>
-        </div>
+         </div>
         <div className="header-actions">
           {copyMessage && <div className="toast">{copyMessage}</div>}
           <button type="button" className="btn-secondary" onClick={() => setIsHelpOpen(true)}>
