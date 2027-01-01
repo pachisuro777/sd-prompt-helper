@@ -15,36 +15,82 @@ interface CharacterBuilderProps {
 const GENDER_OPTIONS = [
   { label: '女性（1人）', value: '1girl, solo' },
   { label: '男性（1人）', value: '1boy, solo' },
+  { label: '中性的（1人）', value: 'androgynous person, solo' },
 ];
 
 const AGE_OPTIONS = [
+  { label: '10代後半（学生世代）', value: 'late teens' },
   { label: '20代前半', value: 'in her early 20s' },
   { label: '20代後半', value: 'in her late 20s' },
   { label: '30代', value: 'in her 30s' },
+  { label: '40代〜50代（ミドル）', value: 'middle-aged' },
+  { label: '60代以上（シニア）', value: 'elderly' },
   { label: '大人（指定なし）', value: 'adult' },
+];
+
+const RACE_OPTIONS = [
+  { label: '人間（指定なし）', value: '' },
+  { label: 'エルフ（尖り耳）', value: 'elf, pointy ears' },
+  { label: 'ダークエルフ', value: 'dark elf, pointy ears, dark skin' },
+  { label: '獣人・猫耳（ケモミミ）', value: 'cat ears, animal ears, kemonomimi' },
+  { label: '狐耳', value: 'fox ears, animal ears, kemonomimi' },
+  { label: '天使（翼・光輪）', value: 'angel, white wings, halo' },
+  { label: '悪魔・サキュバス（角・翼）', value: 'demon, horns, demon wings' },
+  { label: 'アンドロイド・サイボーグ', value: 'android, mechanical parts, cyberpunk' },
+  { label: '吸血鬼（ヴァンパイア）', value: 'vampire, pale skin, red eyes' },
 ];
 
 const ETHNICITY_OPTIONS = [
   { label: '日本人', value: 'Japanese' },
   { label: '東アジア系', value: 'East Asian' },
   { label: '欧米系', value: 'Caucasian' },
+  { label: 'ハーフ・ミックス', value: 'mixed ethnicity' },
+  { label: '指定なし（ファンタジー等）', value: '' },
+];
+
+const OCCUPATION_OPTIONS = [
   { label: '指定なし', value: '' },
+  { label: 'カフェ店員・バリスタ', value: 'cafe barista' },
+  { label: 'オフィスワーカー・会社員', value: 'office worker' },
+  { label: '学生', value: 'student' },
+  { label: '医師・看護師', value: 'medical professional' },
+  { label: 'アイドル・歌手', value: 'pop idol, singer' },
+  { label: '騎士・剣士', value: 'armored knight, swordsman' },
+  { label: '魔法使い・魔女', value: 'mage, witch' },
+  { label: '巫女', value: 'shrine maiden, miko' },
+  { label: 'メイド', value: 'maid' },
+  { label: '探偵・捜査官', value: 'detective' },
+  { label: 'サイバーパンク・ハッカー', value: 'cyberpunk hacker' },
+];
+
+const FACE_VIBE_OPTIONS = [
+  { label: '指定なし', value: '' },
+  { label: 'クールビューティー', value: 'cool beauty features, sharp eyes' },
+  { label: '優しく穏やか', value: 'gentle facial features, warm expression' },
+  { label: '知的・上品', value: 'elegant and intelligent look' },
+  { label: '元気・親しみやすい', value: 'cheerful and friendly face' },
+  { label: 'ミステリアス', value: 'mysterious gaze, alluring atmosphere' },
 ];
 
 const BUILD_OPTIONS = [
   { label: 'スリム', value: 'slim build' },
   { label: '標準', value: 'average build' },
-  { label: 'アスリート・引き締まった', value: 'athletic build' },
+  { label: '小柄・華奢', value: 'petite, slender build' },
+  { label: '高身長・モデル体型', value: 'tall, model proportions' },
+  { label: 'アスリート・引き締まった', value: 'athletic build, toned' },
   { label: '指定なし', value: '' },
 ];
 
 const HAIRSTYLE_OPTIONS = [
   { label: 'ロングストレート', value: 'long straight hair' },
   { label: 'ロングウェーブ', value: 'long wavy hair' },
+  { label: 'セミロング', value: 'medium hair' },
   { label: 'ボブカット', value: 'bob hair' },
   { label: 'ショートヘア', value: 'short hair' },
   { label: 'ポニーテール', value: 'ponytail' },
+  { label: 'ツインテール', value: 'twintails' },
   { label: 'お団子ヘア', value: 'hair bun' },
+  { label: '三つ編み', value: 'braided hair' },
 ];
 
 const COLOR_OPTIONS = [
@@ -54,9 +100,22 @@ const COLOR_OPTIONS = [
   { label: '金', value: 'blonde' },
   { label: '銀・白', value: 'silver' },
   { label: '青', value: 'blue' },
-  { label: '緑', value: 'emerald' },
-  { label: '赤', value: 'crimson' },
+  { label: '水色', value: 'sky blue' },
+  { label: '緑・エメラルド', value: 'emerald' },
+  { label: '赤・深紅', value: 'crimson' },
   { label: 'ピンク', value: 'pastel pink' },
+  { label: '紫', value: 'lavender' },
+];
+
+const ACCESSORIES_OPTIONS = [
+  { label: 'なし', value: '' },
+  { label: '眼鏡（メガネ）', value: 'wearing glasses' },
+  { label: 'サングラス', value: 'wearing sunglasses' },
+  { label: 'イヤリング・ピアス', value: 'silver earrings' },
+  { label: 'ネックレス・チョーカー', value: 'necklace' },
+  { label: '帽子・ベレー帽', value: 'wearing a beret' },
+  { label: 'ヘッドホン', value: 'headphones around neck' },
+  { label: 'リボン・髪飾り', value: 'hair ribbon' },
 ];
 
 export default function CharacterBuilder({
@@ -85,7 +144,7 @@ export default function CharacterBuilder({
   return (
     <div className="char-builder-box">
       <div className="panel-head">
-        <h3>CharacterBuilder（人物特徴の構造化）</h3>
+        <h3>CharacterBuilder（詳細キャラクター設定）</h3>
         <label className="manual-toggle">
           <input
             type="checkbox"
@@ -111,7 +170,7 @@ export default function CharacterBuilder({
             </label>
 
             <label>
-              年齢層
+              年代
               <select value={spec.ageGroup} onChange={(e) => update('ageGroup', e.target.value)}>
                 {AGE_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -122,9 +181,42 @@ export default function CharacterBuilder({
             </label>
 
             <label>
-              系統
+              種族
+              <select value={spec.race} onChange={(e) => update('race', e.target.value)}>
+                {RACE_OPTIONS.map((o) => (
+                  <option key={o.label} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              国籍・系統
               <select value={spec.ethnicity} onChange={(e) => update('ethnicity', e.target.value)}>
                 {ETHNICITY_OPTIONS.map((o) => (
+                  <option key={o.label} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              職業・役割
+              <select value={spec.occupation} onChange={(e) => update('occupation', e.target.value)}>
+                {OCCUPATION_OPTIONS.map((o) => (
+                  <option key={o.label} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              顔立ち・雰囲気
+              <select value={spec.faceVibe} onChange={(e) => update('faceVibe', e.target.value)}>
+                {FACE_VIBE_OPTIONS.map((o) => (
                   <option key={o.label} value={o.value}>
                     {o.label}
                   </option>
@@ -177,6 +269,20 @@ export default function CharacterBuilder({
             </label>
 
             <label>
+              小物・アクセサリー
+              <select
+                value={spec.accessories}
+                onChange={(e) => update('accessories', e.target.value)}
+              >
+                {ACCESSORIES_OPTIONS.map((o) => (
+                  <option key={o.label} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
               基本服装（英語）
               <input
                 type="text"
@@ -188,11 +294,11 @@ export default function CharacterBuilder({
           </div>
 
           <label className="char-extra-label">
-            固有特徴・小物（英語・任意）
+            その他固有特徴（英語・任意）
             <input
               type="text"
               value={spec.extra}
-              placeholder="例: cool beauty features, silver earrings, glasses"
+              placeholder="例: beauty mark under eye, holding a sword"
               onChange={(e) => update('extra', e.target.value)}
             />
           </label>
@@ -200,7 +306,7 @@ export default function CharacterBuilder({
           <div className="preset-save-row">
             <input
               type="text"
-              placeholder="キャラクター名（例: カフェ店員A）"
+              placeholder="キャラクター名（例: エルフ魔法使いA）"
               value={charName}
               onChange={(e) => setCharName(e.target.value)}
             />

@@ -36,12 +36,16 @@ export interface LoraEntry {
 export interface CharacterSpec {
   gender: string;
   ageGroup: string;
+  race: string;
   ethnicity: string;
+  occupation: string;
+  faceVibe: string;
   build: string;
   hairStyle: string;
   hairColor: string;
   eyeColor: string;
   outfit: string;
+  accessories: string;
   extra: string;
 }
 

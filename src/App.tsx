@@ -297,7 +297,7 @@ export default function App() {
   };
 
   const handleLoadCharacter = (char: SavedCharacter) => {
-    setCharacterSpec({ ...char.spec });
+    setCharacterSpec({ ...DEFAULT_CHARACTER, ...char.spec });
     setUseCharacterBuilder(true);
     showToast(`キャラクター「${char.name}」を呼び出しました`);
   };
