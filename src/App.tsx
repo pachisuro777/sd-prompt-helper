@@ -102,8 +102,7 @@ export default function App() {
   const [loraTriggerInput, setLoraTriggerInput] = useState('');
   const [colorTarget, setColorTarget] = useState<(typeof COLOR_TARGETS)[number]['id']>('hair');
 
-  // CharacterBuilder（初期ON・全項目未選択）
-  const [useCharacterBuilder, setUseCharacterBuilder] = useState(true);
+  // CharacterBuilder（常時反映・全項目未選択）
   const [characterSpec, setCharacterSpec] = useState<CharacterSpec>(DEFAULT_CHARACTER);
   const [savedCharacters, setSavedCharacters] = useState<SavedCharacter[]>(() =>
     loadStorage<SavedCharacter[]>(CHARACTERS_KEY, [])
@@ -169,8 +168,8 @@ export default function App() {
   };
 
   const characterPrompt = useMemo(
-    () => (useCharacterBuilder ? buildCharacterPrompt(characterSpec, model) : ''),
-    [useCharacterBuilder, characterSpec, model]
+    () => buildCharacterPrompt(characterSpec, model),
+    [characterSpec, model]
   );
 
   // 廃止された旧タグIDがプリセットに残っていても安全に除外
@@ -248,13 +247,10 @@ export default function App() {
     setDanbooruUnderscore(Boolean(cfg.danbooruUnderscore));
     setEraMetaTag(cfg.eraMetaTag ?? '');
     setStyleMetaTag(cfg.styleMetaTag ?? '');
-    if (typeof cfg.useCharacterBuilder === 'boolean') {
-      setUseCharacterBuilder(cfg.useCharacterBuilder);
-    }
-    if (cfg.characterSpec) {
-      setCharacterSpec({ ...DEFAULT_CHARACTER, ...cfg.characterSpec });
-    } else {
+    if (cfg.useCharacterBuilder === false || !cfg.characterSpec) {
       setCharacterSpec(DEFAULT_CHARACTER);
+    } else {
+      setCharacterSpec({ ...DEFAULT_CHARACTER, ...cfg.characterSpec });
     }
     setSelectedTags(cfg.selectedTags.filter((t) => tagMap.has(t.id)));
     setCustomPositive(cfg.customPositive ?? '');
@@ -343,6 +339,11 @@ export default function App() {
     setLoras((prev) => prev.filter((l) => l.id !== id));
   };
 
+  const handleResetCharacter = () => {
+    setCharacterSpec(DEFAULT_CHARACTER);
+    showToast('キャラクター設定をリセットしました');
+  };
+
   const handleSaveCharacter = (name: string) => {
     const now = new Date().toLocaleString('ja-JP', {
       month: '2-digit',
@@ -362,7 +363,6 @@ export default function App() {
 
   const handleLoadCharacter = (char: SavedCharacter) => {
     setCharacterSpec({ ...DEFAULT_CHARACTER, ...char.spec });
-    setUseCharacterBuilder(true);
     showToast(`キャラクター「${char.name}」を呼び出しました`);
   };
 
@@ -395,7 +395,6 @@ export default function App() {
       danbooruUnderscore,
       eraMetaTag,
       styleMetaTag,
-      useCharacterBuilder,
       characterSpec: { ...characterSpec },
       selectedTags: validSelectedTags,
       customPositive,
@@ -498,7 +497,6 @@ export default function App() {
     setCustomNegative('');
     setLoras([]);
     setCharacterSpec(DEFAULT_CHARACTER);
-    setUseCharacterBuilder(true);
     setTagDialect('none');
     setDanbooruUnderscore(false);
     setEraMetaTag('');
@@ -702,12 +700,11 @@ export default function App() {
             </div>
           )}
 
-          {/* ブロック1: キャラクター設定（人物全般） */}
+          {/* ブロック1: キャラクター設定（常時反映） */}
           <CharacterBuilder
-            enabled={useCharacterBuilder}
-            onToggleEnabled={setUseCharacterBuilder}
             spec={characterSpec}
             onChangeSpec={setCharacterSpec}
+            onReset={handleResetCharacter}
             savedCharacters={savedCharacters}
             onSaveCharacter={handleSaveCharacter}
             onLoadCharacter={handleLoadCharacter}

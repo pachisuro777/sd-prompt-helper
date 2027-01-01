@@ -2,10 +2,9 @@ import { useState } from 'react';
 import type { CharacterSpec, SavedCharacter } from '../types/sd';
 
 interface CharacterBuilderProps {
-  enabled: boolean;
-  onToggleEnabled: (enabled: boolean) => void;
   spec: CharacterSpec;
   onChangeSpec: (spec: CharacterSpec) => void;
+  onReset: () => void;
   savedCharacters: SavedCharacter[];
   onSaveCharacter: (name: string) => void;
   onLoadCharacter: (char: SavedCharacter) => void;
@@ -196,10 +195,9 @@ const HELD_ITEM_OPTIONS = [
 ];
 
 export default function CharacterBuilder({
-  enabled,
-  onToggleEnabled,
   spec,
   onChangeSpec,
+  onReset,
   savedCharacters,
   onSaveCharacter,
   onLoadCharacter,
@@ -210,9 +208,6 @@ export default function CharacterBuilder({
 
   const update = <K extends keyof CharacterSpec>(key: K, value: CharacterSpec[K]) => {
     onChangeSpec({ ...spec, [key]: value });
-    if (!enabled) {
-      onToggleEnabled(true);
-    }
   };
 
   const handleSave = () => {
@@ -223,7 +218,7 @@ export default function CharacterBuilder({
   };
 
   return (
-    <div className={enabled ? 'char-builder-box active-box' : 'char-builder-box'}>
+    <div className="char-builder-box">
       <div className="panel-head">
         <div className="char-title-row">
           <button
@@ -234,26 +229,15 @@ export default function CharacterBuilder({
           >
             {isOpen ? '▼ 閉じる' : '▶ 開く'}
           </button>
-          <h3>CharacterBuilder（詳細キャラクター設定）</h3>
+          <h3>CharacterBuilder（キャラクター設定）</h3>
         </div>
-        <label className="manual-toggle">
-          <input
-            type="checkbox"
-            checked={enabled}
-            onChange={(e) => onToggleEnabled(e.target.checked)}
-          />
-          {enabled ? '反映ON' : '反映OFF'}
-        </label>
+        <button type="button" className="btn-ghost" onClick={onReset}>
+          キャラ項目リセット
+        </button>
       </div>
 
       {isOpen && (
-        <div className={enabled ? 'char-builder-body' : 'char-builder-body muted-body'}>
-          {!enabled && (
-            <p className="char-hint">
-              ※現在OFFです。いずれかの項目を変更すると自動で「反映ON」になります。
-            </p>
-          )}
-
+        <div className="char-builder-body">
           <div className="char-subhead">基本・種族・職業・体型</div>
           <div className="char-grid">
             <label>
