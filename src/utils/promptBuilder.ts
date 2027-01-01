@@ -1,5 +1,11 @@
-import { MODEL_SPECS, NEGATIVE_PRESETS, QUALITY_TAGS, TAG_OPTIONS } from '../data/presets';
-import type { ArtStyle, ModelFamily, SelectedTag } from '../types/sd';
+import {
+  MODEL_SPECS,
+  NEGATIVE_PRESETS,
+  PONY_NEGATIVE_PREFIX,
+  QUALITY_TAGS,
+  TAG_OPTIONS,
+} from '../data/presets';
+import type { ArtStyle, LoraEntry, ModelFamily, SelectedTag } from '../types/sd';
 
 function formatWeightedTag(text: string, weight: number, supportsWeights: boolean): string {
   if (!supportsWeights || Math.abs(weight - 1.0) < 0.01) {
@@ -8,16 +14,33 @@ function formatWeightedTag(text: string, weight: number, supportsWeights: boolea
   return `(${text}:${weight.toFixed(1)})`;
 }
 
+function buildLoraTokens(loras: LoraEntry[]): { triggers: string[]; tags: string[] } {
+  const triggers: string[] = [];
+  const tags: string[] = [];
+  for (const lora of loras) {
+    if (!lora.enabled) continue;
+    const cleanName = lora.name.trim();
+    if (!cleanName) continue;
+    tags.push(`<lora:${cleanName}:${lora.weight.toFixed(2)}>`);
+    if (lora.trigger && lora.trigger.trim()) {
+      triggers.push(lora.trigger.trim());
+    }
+  }
+  return { triggers, tags };
+}
+
 export function buildPositivePrompt(params: {
   model: ModelFamily;
   style: ArtStyle;
   useQualityTags: boolean;
   selectedTags: SelectedTag[];
   customPositive: string;
+  loras?: LoraEntry[];
 }): string {
-  const { model, style, useQualityTags, selectedTags, customPositive } = params;
+  const { model, style, useQualityTags, selectedTags, customPositive, loras = [] } = params;
   const spec = MODEL_SPECS[model];
   const optionMap = new Map(TAG_OPTIONS.map((t) => [t.id, t]));
+  const { triggers, tags: loraTags } = buildLoraTokens(loras);
 
   if (model === 'flux') {
     const prefix = useQualityTags ? QUALITY_TAGS.flux[style][0] : '';
@@ -31,10 +54,17 @@ export function buildPositivePrompt(params: {
     const parts: string[] = [];
     if (prefix) parts.push(prefix);
     if (phrases.length > 0) parts.push(phrases.join(', '));
+    if (triggers.length > 0) parts.push(triggers.join(', '));
     if (customPositive.trim()) parts.push(customPositive.trim());
 
-    const joined = parts.join(' ').trim();
-    return joined ? (joined.endsWith('.') ? joined : `${joined}.`) : '';
+    let sentence = parts.join(' ').trim();
+    if (sentence && !sentence.endsWith('.')) {
+      sentence = `${sentence}.`;
+    }
+    if (loraTags.length > 0) {
+      sentence = sentence ? `${sentence} ${loraTags.join(' ')}` : loraTags.join(' ');
+    }
+    return sentence;
   }
 
   const tokens: string[] = [];
@@ -48,8 +78,14 @@ export function buildPositivePrompt(params: {
     tokens.push(formatWeightedTag(opt.tag, s.weight, spec.supportsWeights));
   }
 
+  if (triggers.length > 0) {
+    tokens.push(...triggers);
+  }
   if (customPositive.trim()) {
     tokens.push(customPositive.trim());
+  }
+  if (loraTags.length > 0) {
+    tokens.push(...loraTags);
   }
 
   return tokens.join(', ');
@@ -68,7 +104,11 @@ export function buildNegativePrompt(params: {
 
   const parts: string[] = [];
   if (useNegativePreset) {
-    parts.push(NEGATIVE_PRESETS[style]);
+    const baseNeg =
+      model === 'pony'
+        ? `${PONY_NEGATIVE_PREFIX}${NEGATIVE_PRESETS[style]}`
+        : NEGATIVE_PRESETS[style];
+    parts.push(baseNeg);
   }
   if (customNegative.trim()) {
     parts.push(customNegative.trim());

@@ -1,4 +1,4 @@
-export type ModelFamily = 'sdxl' | 'sd15' | 'flux';
+export type ModelFamily = 'sdxl' | 'pony' | 'sd15' | 'flux';
 export type ArtStyle = 'photoreal' | 'anime';
 
 export type TagCategory =
@@ -23,6 +23,14 @@ export interface TagOption {
 export interface SelectedTag {
   id: string;
   weight: number;
+}
+
+export interface LoraEntry {
+  id: string;
+  name: string;
+  weight: number; // -1.0 〜 2.0
+  trigger?: string;
+  enabled: boolean;
 }
 
 export interface ModelSpec {
@@ -59,6 +67,7 @@ export interface PromptConfig {
   selectedTags: SelectedTag[];
   customPositive: string;
   customNegative: string;
+  loras?: LoraEntry[];
 }
 
 export interface SavedPreset extends PromptConfig {

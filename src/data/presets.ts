@@ -17,6 +17,22 @@ export const MODEL_SPECS: Record<ModelFamily, ModelSpec> = {
     sampler: 'DPM++ 2M Karras / Euler a',
     note: 'WebUI Forge左上の UI Preset を「xl」に設定して使用します。',
   },
+  pony: {
+    id: 'pony',
+    name: 'Pony / Illustrious系 (SDXL派生)',
+    uiPreset: 'xl',
+    supportsNegative: true,
+    supportsWeights: true,
+    recommendedSize: {
+      square: '1024 × 1024',
+      portrait: '896 × 1152',
+      landscape: '1152 × 896',
+    },
+    steps: '25 〜 30',
+    cfg: '6.0 〜 7.0',
+    sampler: 'Euler a / DPM++ 2M Karras',
+    note: 'UI Preset は「xl」、Clip skip は 2 推奨。Pony系は score_9 品質タグを使用します（Illustrious系で score タグ不要な場合は品質タグ自動付与をOFFにしてください）。',
+  },
   sd15: {
     id: 'sd15',
     name: 'SD 1.5系 (軽量・旧定番モデル)',
@@ -67,6 +83,10 @@ export const QUALITY_TAGS: Record<ModelFamily, Record<ArtStyle, string[]>> = {
     photoreal: ['masterpiece', 'best quality', 'photorealistic', 'RAW photo', 'highly detailed', 'natural skin texture'],
     anime: ['masterpiece', 'best quality', 'newest', 'highres', 'anime style', 'detailed illustration'],
   },
+  pony: {
+    photoreal: ['score_9', 'score_8_up', 'score_7_up', 'source_photo', 'photorealistic', 'detailed'],
+    anime: ['score_9', 'score_8_up', 'score_7_up', 'score_6_up', 'source_anime', 'highres'],
+  },
   sd15: {
     photoreal: ['masterpiece', 'best quality', 'photorealistic', 'RAW photo', '8k uhd', 'realistic'],
     anime: ['masterpiece', 'best quality', 'highly detailed', 'anime illustration'],
@@ -83,6 +103,29 @@ export const NEGATIVE_PRESETS: Record<ArtStyle, string> = {
   anime:
     'worst quality, low quality, lowres, blurry, jpeg artifacts, bad anatomy, bad hands, extra fingers, missing fingers, deformed, text, watermark, signature, photo, realistic, 3d render',
 };
+
+export const PONY_NEGATIVE_PREFIX = 'score_6, score_5, score_4, ';
+
+export const COLOR_TARGETS = [
+  { id: 'hair', label: '髪色', suffix: 'hair' },
+  { id: 'eyes', label: '瞳の色', suffix: 'eyes' },
+  { id: 'clothes', label: '服の色', suffix: 'clothes' },
+] as const;
+
+export const COLOR_SWATCHES = [
+  { id: 'black', label: '黒', en: 'black', hex: '#1e293b' },
+  { id: 'white', label: '白', en: 'white', hex: '#f8fafc' },
+  { id: 'silver', label: '銀', en: 'silver', hex: '#cbd5e1' },
+  { id: 'brown', label: '茶', en: 'brown', hex: '#78350f' },
+  { id: 'blonde', label: '金', en: 'blonde', hex: '#facc15' },
+  { id: 'crimson', label: '深紅', en: 'crimson', hex: '#dc2626' },
+  { id: 'pink', label: '桜ピンク', en: 'pastel pink', hex: '#f9a8d4' },
+  { id: 'orange', label: 'オレンジ', en: 'orange', hex: '#fb923c' },
+  { id: 'emerald', label: 'エメラルド', en: 'emerald', hex: '#10b981' },
+  { id: 'skyblue', label: '水色', en: 'sky blue', hex: '#38bdf8' },
+  { id: 'navy', label: '濃紺', en: 'dark blue', hex: '#1d4ed8' },
+  { id: 'lavender', label: '紫', en: 'lavender', hex: '#a78bfa' },
+] as const;
 
 export const TAG_OPTIONS: TagOption[] = [
   // 被写体

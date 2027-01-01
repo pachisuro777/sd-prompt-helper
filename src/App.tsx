@@ -1,10 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import HelpModal from './components/HelpModal';
-import { CATEGORY_LABELS, MODEL_SPECS, TAG_OPTIONS } from './data/presets';
+import {
+  CATEGORY_LABELS,
+  COLOR_SWATCHES,
+  COLOR_TARGETS,
+  MODEL_SPECS,
+  TAG_OPTIONS,
+} from './data/presets';
 import { SAMPLE_PRESETS } from './data/samples';
 import type {
   ArtStyle,
   HistoryItem,
+  LoraEntry,
   ModelFamily,
   PromptConfig,
   SavedPreset,
@@ -40,7 +47,11 @@ function loadStorage<T>(key: string, fallback: T): T {
 function isValidPreset(item: unknown): item is SavedPreset {
   if (!item || typeof item !== 'object') return false;
   const obj = item as Record<string, unknown>;
-  const validModel = obj.model === 'sdxl' || obj.model === 'sd15' || obj.model === 'flux';
+  const validModel =
+    obj.model === 'sdxl' ||
+    obj.model === 'pony' ||
+    obj.model === 'sd15' ||
+    obj.model === 'flux';
   const validStyle = obj.style === 'photoreal' || obj.style === 'anime';
   return (
     typeof obj.name === 'string' &&
@@ -63,6 +74,12 @@ export default function App() {
   ]);
   const [customPositive, setCustomPositive] = useState('');
   const [customNegative, setCustomNegative] = useState('');
+
+  // Phase 2: LoRA & カラーパレット
+  const [loras, setLoras] = useState<LoraEntry[]>([]);
+  const [loraNameInput, setLoraNameInput] = useState('');
+  const [loraTriggerInput, setLoraTriggerInput] = useState('');
+  const [colorTarget, setColorTarget] = useState<(typeof COLOR_TARGETS)[number]['id']>('hair');
 
   // 手動編集モード
   const [isManualEdit, setIsManualEdit] = useState(false);
@@ -114,8 +131,9 @@ export default function App() {
         useQualityTags,
         selectedTags,
         customPositive,
+        loras,
       }),
-    [model, style, useQualityTags, selectedTags, customPositive]
+    [model, style, useQualityTags, selectedTags, customPositive, loras]
   );
 
   const autoNegative = useMemo(
@@ -144,6 +162,7 @@ export default function App() {
     setSelectedTags(cfg.selectedTags);
     setCustomPositive(cfg.customPositive ?? '');
     setCustomNegative(cfg.customNegative ?? '');
+    setLoras(Array.isArray(cfg.loras) ? cfg.loras : []);
     setIsManualEdit(false);
     showToast(`「${label}」を読み込みました`);
   };
@@ -174,6 +193,59 @@ export default function App() {
     );
   };
 
+  const moveTag = (index: number, direction: -1 | 1) => {
+    setSelectedTags((prev) => {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= prev.length) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(index, 1);
+      next.splice(targetIndex, 0, moved);
+      return next;
+    });
+  };
+
+  const insertColorTag = (enColor: string) => {
+    const target = COLOR_TARGETS.find((t) => t.id === colorTarget);
+    if (!target) return;
+    const tag = `${enColor} ${target.suffix}`;
+    setCustomPositive((prev) => {
+      const trimmed = prev.trim();
+      if (!trimmed) return tag;
+      return trimmed.endsWith(',') ? `${trimmed} ${tag}` : `${trimmed}, ${tag}`;
+    });
+    showToast(`「${tag}」を追記しました`);
+  };
+
+  const handleAddLora = () => {
+    const name = loraNameInput.trim();
+    if (!name) {
+      showToast('LoRAのファイル名（拡張子なし）を入力してください');
+      return;
+    }
+    const entry: LoraEntry = {
+      id: `lora_${Date.now()}`,
+      name,
+      weight: 0.8,
+      trigger: loraTriggerInput.trim() || undefined,
+      enabled: true,
+    };
+    setLoras((prev) => [...prev, entry]);
+    setLoraNameInput('');
+    setLoraTriggerInput('');
+  };
+
+  const updateLoraWeight = (id: string, weight: number) => {
+    setLoras((prev) => prev.map((l) => (l.id === id ? { ...l, weight } : l)));
+  };
+
+  const toggleLoraEnabled = (id: string) => {
+    setLoras((prev) => prev.map((l) => (l.id === id ? { ...l, enabled: !l.enabled } : l)));
+  };
+
+  const removeLora = (id: string) => {
+    setLoras((prev) => prev.filter((l) => l.id !== id));
+  };
+
   const handleSavePreset = () => {
     const trimmed = presetName.trim();
     if (!trimmed) {
@@ -197,6 +269,7 @@ export default function App() {
       selectedTags,
       customPositive,
       customNegative,
+      loras,
     };
     setSavedPresets((prev) => [newPreset, ...prev]);
     setPresetName('');
@@ -244,6 +317,7 @@ export default function App() {
         updatedAt: item.updatedAt || 'インポート済',
         customPositive: typeof item.customPositive === 'string' ? item.customPositive : '',
         customNegative: typeof item.customNegative === 'string' ? item.customNegative : '',
+        loras: Array.isArray(item.loras) ? item.loras : [],
       }));
 
       if (validItems.length === 0) {
@@ -286,6 +360,7 @@ export default function App() {
     setSelectedTags([]);
     setCustomPositive('');
     setCustomNegative('');
+    setLoras([]);
     setIsManualEdit(false);
   };
 
@@ -294,7 +369,9 @@ export default function App() {
       <header className="app-header">
         <div>
           <h1>SD Prompt Helper</h1>
-          <p className="subtitle">Stable Diffusion WebUI Forge 向け（SDXL / SD1.5 / FLUX 対応）</p>
+          <p className="subtitle">
+            Stable Diffusion WebUI Forge 向け（SDXL / Pony / SD1.5 / FLUX 対応）
+          </p>
         </div>
         <div className="header-actions">
           {copyMessage && <div className="toast">{copyMessage}</div>}
@@ -308,14 +385,14 @@ export default function App() {
         <div className="control-group">
           <span className="group-label">1. モデル系統</span>
           <div className="button-row">
-            {(['sdxl', 'sd15', 'flux'] as ModelFamily[]).map((m) => (
+            {(['sdxl', 'pony', 'sd15', 'flux'] as ModelFamily[]).map((m) => (
               <button
                 key={m}
                 type="button"
                 className={model === m ? 'btn-tab active' : 'btn-tab'}
                 onClick={() => setModel(m)}
               >
-                {m.toUpperCase()}
+                {m === 'pony' ? 'Pony / Illustrious' : m.toUpperCase()}
               </button>
             ))}
           </div>
@@ -360,7 +437,7 @@ export default function App() {
       </section>
 
       <div className="main-grid">
-        {/* 左カラム：タグ選択 */}
+        {/* 左カラム：タグ選択・重み＆並び替え・カラー・LoRA */}
         <section className="panel">
           <div className="panel-head">
             <h2>タグ選択</h2>
@@ -418,20 +495,72 @@ export default function App() {
             );
           })}
 
+          {/* カラーパレット → 英語色名タグ */}
+          <div className="color-palette-box">
+            <div className="color-palette-head">
+              <h3>カラータグ挿入（英語色名へ自動変換）</h3>
+              <div className="color-target-tabs">
+                {COLOR_TARGETS.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={colorTarget === t.id ? 'btn-mini active-mini' : 'btn-mini'}
+                    onClick={() => setColorTarget(t.id)}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="swatch-grid">
+              {COLOR_SWATCHES.map((sw) => (
+                <button
+                  key={sw.id}
+                  type="button"
+                  className="swatch-btn"
+                  title={`${sw.en} (${sw.label})`}
+                  onClick={() => insertColorTag(sw.en)}
+                >
+                  <span className="swatch-dot" style={{ backgroundColor: sw.hex }} />
+                  <span>{sw.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 選択中タグの重み＆順番（前方優先制御） */}
           {selectedTags.length > 0 && (
             <div className="selected-weights">
               <h3>
-                選択中タグの重み調整{' '}
+                選択中タグの順番・重み調整{' '}
                 {!spec.supportsWeights && <span className="badge">FLUXは重み無効</span>}
               </h3>
               <div className="weight-list">
-                {selectedTags.map((s) => {
+                {selectedTags.map((s, idx) => {
                   const opt = tagMap.get(s.id);
                   if (!opt) return null;
                   return (
                     <div key={s.id} className="weight-item">
-                      <span>{opt.label}</span>
+                      <span>
+                        <small className="order-num">{idx + 1}.</small> {opt.label}
+                      </span>
                       <div className="weight-controls">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          title="上へ（優先度を上げる）"
+                          onClick={() => moveTag(idx, -1)}
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === selectedTags.length - 1}
+                          title="下へ（優先度を下げる）"
+                          onClick={() => moveTag(idx, 1)}
+                        >
+                          ↓
+                        </button>
                         {spec.supportsWeights && (
                           <>
                             <button type="button" onClick={() => updateWeight(s.id, -0.1)}>
@@ -453,6 +582,67 @@ export default function App() {
               </div>
             </div>
           )}
+
+          {/* LoRAビルダー */}
+          <div className="lora-box">
+            <h3>LoRA ビルダー</h3>
+            <div className="lora-add-row">
+              <input
+                type="text"
+                placeholder="LoRA名（例: add-detail-xl）"
+                value={loraNameInput}
+                onChange={(e) => setLoraNameInput(e.target.value)}
+              />
+              <input
+                type="text"
+                placeholder="トリガーワード（任意）"
+                value={loraTriggerInput}
+                onChange={(e) => setLoraTriggerInput(e.target.value)}
+              />
+              <button type="button" className="btn-secondary" onClick={handleAddLora}>
+                追加
+              </button>
+            </div>
+            {loras.length > 0 && (
+              <div className="lora-list">
+                {loras.map((lora) => (
+                  <div key={lora.id} className={lora.enabled ? 'lora-item' : 'lora-item disabled'}>
+                    <div className="lora-item-top">
+                      <label className="lora-check">
+                        <input
+                          type="checkbox"
+                          checked={lora.enabled}
+                          onChange={() => toggleLoraEnabled(lora.id)}
+                        />
+                        <code>&lt;lora:{lora.name}:{lora.weight.toFixed(2)}&gt;</code>
+                      </label>
+                      <button
+                        type="button"
+                        className="btn-mini btn-danger"
+                        onClick={() => removeLora(lora.id)}
+                      >
+                        削除
+                      </button>
+                    </div>
+                    <div className="lora-slider-row">
+                      <input
+                        type="range"
+                        min={-1}
+                        max={2}
+                        step={0.05}
+                        value={lora.weight}
+                        onChange={(e) => updateLoraWeight(lora.id, Number(e.target.value))}
+                      />
+                      <span className="weight-val">{lora.weight.toFixed(2)}</span>
+                    </div>
+                    {lora.trigger && (
+                      <div className="lora-trigger-note">Trigger: {lora.trigger}</div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           <div className="custom-inputs">
             <label>
