@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import CharacterBuilder from './components/CharacterBuilder';
 import HelpModal from './components/HelpModal';
 import {
   CATEGORY_LABELS,
@@ -10,19 +11,30 @@ import {
 import { SAMPLE_PRESETS } from './data/samples';
 import type {
   ArtStyle,
+  CharacterSpec,
   HistoryItem,
   LoraEntry,
   ModelFamily,
   PromptConfig,
+  SavedCharacter,
   SavedPreset,
   SelectedTag,
   TagCategory,
 } from './types/sd';
+import { buildCharacterPrompt, DEFAULT_CHARACTER } from './utils/characterPromptBuilder';
 import { buildNegativePrompt, buildPositivePrompt } from './utils/promptBuilder';
 import './App.css';
 
 const HISTORY_KEY = 'sd_prompt_helper_history_v1';
 const PRESETS_KEY = 'sd_prompt_helper_presets_v1';
+const CHARACTERS_KEY = 'sd_prompt_helper_characters_v1';
+
+// 既存ツール群への相互リンク（必要に応じてURLを調整してください）
+const EXTERNAL_TOOLS = [
+  { label: 'Nano Banana', url: 'https://pachisuro777.github.io/nano-banana-helper/' },
+  { label: 'Lyria Music', url: 'https://pachisuro777.github.io/lyria-music-helper/' },
+  { label: 'VRoid 2D', url: 'https://pachisuro777.github.io/vroid-2d-tool/' },
+];
 
 const CATEGORIES: TagCategory[] = [
   'subject',
@@ -81,6 +93,13 @@ export default function App() {
   const [loraTriggerInput, setLoraTriggerInput] = useState('');
   const [colorTarget, setColorTarget] = useState<(typeof COLOR_TARGETS)[number]['id']>('hair');
 
+  // Phase 3: CharacterBuilder
+  const [useCharacterBuilder, setUseCharacterBuilder] = useState(false);
+  const [characterSpec, setCharacterSpec] = useState<CharacterSpec>(DEFAULT_CHARACTER);
+  const [savedCharacters, setSavedCharacters] = useState<SavedCharacter[]>(() =>
+    loadStorage<SavedCharacter[]>(CHARACTERS_KEY, [])
+  );
+
   // 手動編集モード
   const [isManualEdit, setIsManualEdit] = useState(false);
   const [manualPositive, setManualPositive] = useState('');
@@ -118,10 +137,23 @@ export default function App() {
     }
   }, [savedPresets]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(CHARACTERS_KEY, JSON.stringify(savedCharacters));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [savedCharacters]);
+
   const showToast = (msg: string) => {
     setCopyMessage(msg);
     setTimeout(() => setCopyMessage(''), 2400);
   };
+
+  const characterPrompt = useMemo(
+    () => (useCharacterBuilder ? buildCharacterPrompt(characterSpec, model) : ''),
+    [useCharacterBuilder, characterSpec, model]
+  );
 
   const autoPositive = useMemo(
     () =>
@@ -129,11 +161,12 @@ export default function App() {
         model,
         style,
         useQualityTags,
+        characterPrompt,
         selectedTags,
         customPositive,
         loras,
       }),
-    [model, style, useQualityTags, selectedTags, customPositive, loras]
+    [model, style, useQualityTags, characterPrompt, selectedTags, customPositive, loras]
   );
 
   const autoNegative = useMemo(
@@ -244,6 +277,34 @@ export default function App() {
 
   const removeLora = (id: string) => {
     setLoras((prev) => prev.filter((l) => l.id !== id));
+  };
+
+  const handleSaveCharacter = (name: string) => {
+    const now = new Date().toLocaleString('ja-JP', {
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const entry: SavedCharacter = {
+      id: `char_${Date.now()}`,
+      name,
+      spec: { ...characterSpec },
+      updatedAt: now,
+    };
+    setSavedCharacters((prev) => [entry, ...prev]);
+    showToast(`キャラクター「${name}」を保存しました`);
+  };
+
+  const handleLoadCharacter = (char: SavedCharacter) => {
+    setCharacterSpec({ ...char.spec });
+    setUseCharacterBuilder(true);
+    showToast(`キャラクター「${char.name}」を呼び出しました`);
+  };
+
+  const handleDeleteCharacter = (id: string) => {
+    setSavedCharacters((prev) => prev.filter((c) => c.id !== id));
+    showToast('キャラクターを削除しました');
   };
 
   const handleSavePreset = () => {
@@ -361,6 +422,7 @@ export default function App() {
     setCustomPositive('');
     setCustomNegative('');
     setLoras([]);
+    setUseCharacterBuilder(false);
     setIsManualEdit(false);
   };
 
@@ -372,6 +434,19 @@ export default function App() {
           <p className="subtitle">
             Stable Diffusion WebUI Forge 向け（SDXL / Pony / SD1.5 / FLUX 対応）
           </p>
+          <nav className="tool-links" aria-label="関連ツール">
+            {EXTERNAL_TOOLS.map((tool) => (
+              <a
+                key={tool.label}
+                href={tool.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="tool-link-chip"
+              >
+                {tool.label} ↗
+              </a>
+            ))}
+          </nav>
         </div>
         <div className="header-actions">
           {copyMessage && <div className="toast">{copyMessage}</div>}
@@ -437,7 +512,7 @@ export default function App() {
       </section>
 
       <div className="main-grid">
-        {/* 左カラム：タグ選択・重み＆並び替え・カラー・LoRA */}
+        {/* 左カラム：タグ選択・CharacterBuilder・カラー・重み＆並び替え・LoRA */}
         <section className="panel">
           <div className="panel-head">
             <h2>タグ選択</h2>
@@ -466,6 +541,18 @@ export default function App() {
               </label>
             )}
           </div>
+
+          {/* Phase 3: CharacterBuilder */}
+          <CharacterBuilder
+            enabled={useCharacterBuilder}
+            onToggleEnabled={setUseCharacterBuilder}
+            spec={characterSpec}
+            onChangeSpec={setCharacterSpec}
+            savedCharacters={savedCharacters}
+            onSaveCharacter={handleSaveCharacter}
+            onLoadCharacter={handleLoadCharacter}
+            onDeleteCharacter={handleDeleteCharacter}
+          />
 
           {CATEGORIES.map((cat) => {
             const items = TAG_OPTIONS.filter(

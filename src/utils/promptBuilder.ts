@@ -33,11 +33,20 @@ export function buildPositivePrompt(params: {
   model: ModelFamily;
   style: ArtStyle;
   useQualityTags: boolean;
+  characterPrompt?: string;
   selectedTags: SelectedTag[];
   customPositive: string;
   loras?: LoraEntry[];
 }): string {
-  const { model, style, useQualityTags, selectedTags, customPositive, loras = [] } = params;
+  const {
+    model,
+    style,
+    useQualityTags,
+    characterPrompt = '',
+    selectedTags,
+    customPositive,
+    loras = [],
+  } = params;
   const spec = MODEL_SPECS[model];
   const optionMap = new Map(TAG_OPTIONS.map((t) => [t.id, t]));
   const { triggers, tags: loraTags } = buildLoraTokens(loras);
@@ -51,11 +60,15 @@ export function buildPositivePrompt(params: {
       })
       .filter(Boolean);
 
+    const bodyParts: string[] = [];
+    if (characterPrompt.trim()) bodyParts.push(characterPrompt.trim());
+    if (phrases.length > 0) bodyParts.push(phrases.join(', '));
+    if (triggers.length > 0) bodyParts.push(triggers.join(', '));
+    if (customPositive.trim()) bodyParts.push(customPositive.trim());
+
     const parts: string[] = [];
     if (prefix) parts.push(prefix);
-    if (phrases.length > 0) parts.push(phrases.join(', '));
-    if (triggers.length > 0) parts.push(triggers.join(', '));
-    if (customPositive.trim()) parts.push(customPositive.trim());
+    if (bodyParts.length > 0) parts.push(bodyParts.join(', '));
 
     let sentence = parts.join(' ').trim();
     if (sentence && !sentence.endsWith('.')) {
@@ -70,6 +83,9 @@ export function buildPositivePrompt(params: {
   const tokens: string[] = [];
   if (useQualityTags) {
     tokens.push(...QUALITY_TAGS[model][style]);
+  }
+  if (characterPrompt.trim()) {
+    tokens.push(characterPrompt.trim());
   }
 
   for (const s of selectedTags) {

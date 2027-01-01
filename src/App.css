@@ -760,3 +760,75 @@ textarea {
 .help-table th {
   background: #0f172a;
 }
+
+/* --- Phase 3 追加スタイル --- */
+.tool-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tool-link-chip {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #0f172a;
+  color: var(--muted);
+  font-size: 0.74rem;
+  text-decoration: none;
+}
+
+.tool-link-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.char-builder-box {
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #0f172a;
+  border: 1px solid var(--border);
+}
+
+.char-builder-body {
+  margin-top: 10px;
+}
+
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .char-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.char-grid label,
+.char-extra-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.char-grid select,
+.char-grid input,
+.char-extra-label input {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.char-extra-label {
+  margin-top: 8px;
+}

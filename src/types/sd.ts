@@ -28,9 +28,28 @@ export interface SelectedTag {
 export interface LoraEntry {
   id: string;
   name: string;
-  weight: number; // -1.0 〜 2.0
+  weight: number;
   trigger?: string;
   enabled: boolean;
+}
+
+export interface CharacterSpec {
+  gender: string;
+  ageGroup: string;
+  ethnicity: string;
+  build: string;
+  hairStyle: string;
+  hairColor: string;
+  eyeColor: string;
+  outfit: string;
+  extra: string;
+}
+
+export interface SavedCharacter {
+  id: string;
+  name: string;
+  spec: CharacterSpec;
+  updatedAt: string;
 }
 
 export interface ModelSpec {
