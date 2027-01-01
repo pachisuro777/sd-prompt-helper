@@ -35,6 +35,13 @@ function adjustAgePronoun(ageGroup: string, gender: string): string {
   return ageGroup;
 }
 
+function prefixVerbIfNeeded(text: string, verb: 'wearing' | 'holding'): string {
+  const trimmed = text.trim();
+  if (!trimmed) return '';
+  const regex = new RegExp(`^${verb}\\b`, 'i');
+  return regex.test(trimmed) ? trimmed : `${verb} ${trimmed}`;
+}
+
 export function buildCharacterPrompt(spec: CharacterSpec, model: ModelFamily): string {
   const s: CharacterSpec = { ...DEFAULT_CHARACTER, ...spec };
 
@@ -69,10 +76,18 @@ export function buildCharacterPrompt(spec: CharacterSpec, model: ModelFamily): s
     if (eyeParts.length > 0) details.push(eyeParts.join(', '));
 
     const outfitParts = [s.outfitPreset, s.outfit.trim()].filter(Boolean);
-    if (outfitParts.length > 0) details.push(`wearing ${outfitParts.join(', ')}`);
-    if (s.footwear) details.push(s.footwear);
-    if (s.accessories) details.push(`with ${s.accessories}`);
-    if (s.heldItem) details.push(s.heldItem);
+    if (outfitParts.length > 0) {
+      details.push(prefixVerbIfNeeded(outfitParts.join(', '), 'wearing'));
+    }
+    if (s.footwear.trim()) {
+      details.push(prefixVerbIfNeeded(s.footwear, 'wearing'));
+    }
+    if (s.accessories.trim()) {
+      details.push(`with ${s.accessories.trim()}`);
+    }
+    if (s.heldItem.trim()) {
+      details.push(prefixVerbIfNeeded(s.heldItem, 'holding'));
+    }
     if (s.extra.trim()) details.push(s.extra.trim());
 
     const parts = [`a solo ${coreIdentity}`.trim(), ...details].filter(Boolean);
@@ -105,9 +120,9 @@ export function buildCharacterPrompt(spec: CharacterSpec, model: ModelFamily): s
 
   if (s.outfitPreset) tokens.push(s.outfitPreset);
   if (s.outfit.trim()) tokens.push(s.outfit.trim());
-  if (s.footwear) tokens.push(s.footwear);
-  if (s.accessories) tokens.push(s.accessories);
-  if (s.heldItem) tokens.push(s.heldItem);
+  if (s.footwear.trim()) tokens.push(s.footwear.trim());
+  if (s.accessories.trim()) tokens.push(s.accessories.trim());
+  if (s.heldItem.trim()) tokens.push(s.heldItem.trim());
   if (s.extra.trim()) tokens.push(s.extra.trim());
 
   return tokens.join(', ');

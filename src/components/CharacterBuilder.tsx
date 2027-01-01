@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import type { ItemCategory } from '../data/itemDictionary';
 import type { CharacterSpec, SavedCharacter } from '../types/sd';
+import ItemDictionaryModal from './ItemDictionaryModal';
 
 interface CharacterBuilderProps {
   spec: CharacterSpec;
@@ -165,36 +167,6 @@ const OUTFIT_PRESET_OPTIONS = [
   { label: 'サイバーパンクジャケット', value: 'futuristic techwear jacket' },
 ];
 
-const FOOTWEAR_OPTIONS = [
-  { label: '指定なし', value: '' },
-  { label: 'スニーカー', value: 'wearing sneakers' },
-  { label: '革靴・ローファー', value: 'wearing leather loafers' },
-  { label: 'ブーツ', value: 'wearing leather boots' },
-  { label: 'ヒール・パンプス', value: 'wearing high heels' },
-];
-
-const ACCESSORIES_OPTIONS = [
-  { label: '指定なし', value: '' },
-  { label: '眼鏡（メガネ）', value: 'wearing glasses' },
-  { label: 'サングラス', value: 'wearing sunglasses' },
-  { label: 'イヤリング・ピアス', value: 'silver earrings' },
-  { label: 'ネックレス・チョーカー', value: 'delicate necklace' },
-  { label: '帽子・ベレー帽', value: 'wearing a beret' },
-  { label: 'ヘッドホン', value: 'headphones around neck' },
-  { label: 'リボン・髪飾り', value: 'hair ribbon' },
-];
-
-const HELD_ITEM_OPTIONS = [
-  { label: '指定なし', value: '' },
-  { label: 'コーヒーカップ', value: 'holding a coffee cup' },
-  { label: 'スマートフォン', value: 'holding a smartphone' },
-  { label: '本・ノート', value: 'holding a book' },
-  { label: 'カメラ', value: 'holding a DSLR camera' },
-  { label: '傘', value: 'holding an umbrella' },
-  { label: '剣・武器', value: 'holding a sword' },
-  { label: '魔法の杖', value: 'holding a magic staff' },
-];
-
 export default function CharacterBuilder({
   spec,
   onChangeSpec,
@@ -206,9 +178,16 @@ export default function CharacterBuilder({
 }: CharacterBuilderProps) {
   const [isOpen, setIsOpen] = useState(true);
   const [charName, setCharName] = useState('');
+  const [dictOpen, setDictOpen] = useState(false);
+  const [dictCategory, setDictCategory] = useState<ItemCategory>('outfit');
 
   const update = <K extends keyof CharacterSpec>(key: K, value: CharacterSpec[K]) => {
     onChangeSpec({ ...spec, [key]: value });
+  };
+
+  const openDict = (cat: ItemCategory) => {
+    setDictCategory(cat);
+    setDictOpen(true);
   };
 
   const handleSave = () => {
@@ -410,10 +389,20 @@ export default function CharacterBuilder({
             </label>
           </div>
 
-          <div className="char-subhead">服装・小物・持ち物</div>
+          <div className="char-subhead-row">
+            <span className="char-subhead">服装・小物・持ち物・固有特徴（複数装備対応）</span>
+            <button
+              type="button"
+              className="btn-mini active-mini"
+              onClick={() => openDict('outfit')}
+            >
+              アイテム辞書を開く
+            </button>
+          </div>
+
           <div className="char-grid">
             <label>
-              服装スタイル
+              服装スタイル（一括）
               <select
                 value={spec.outfitPreset}
                 onChange={(e) => update('outfitPreset', e.target.value)}
@@ -427,57 +416,76 @@ export default function CharacterBuilder({
             </label>
 
             <label>
-              服装詳細（英語・任意）
+              <div className="dict-field-head">
+                <span>服装アイテム（複数可）</span>
+                <button type="button" className="btn-mini" onClick={() => openDict('outfit')}>
+                  辞書
+                </button>
+              </div>
               <input
                 type="text"
                 value={spec.outfit}
-                placeholder="例: beige trench coat, scarf"
+                placeholder="例: trench coat, scarf"
                 onChange={(e) => update('outfit', e.target.value)}
               />
             </label>
 
             <label>
-              靴・足元
-              <select value={spec.footwear} onChange={(e) => update('footwear', e.target.value)}>
-                {FOOTWEAR_OPTIONS.map((o) => (
-                  <option key={o.label} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+              <div className="dict-field-head">
+                <span>靴・足元（単一）</span>
+                <button type="button" className="btn-mini" onClick={() => openDict('footwear')}>
+                  辞書
+                </button>
+              </div>
+              <input
+                type="text"
+                value={spec.footwear}
+                placeholder="例: leather boots"
+                onChange={(e) => update('footwear', e.target.value)}
+              />
             </label>
 
             <label>
-              アクセサリー
-              <select
+              <div className="dict-field-head">
+                <span>アクセサリー（複数可）</span>
+                <button type="button" className="btn-mini" onClick={() => openDict('accessories')}>
+                  辞書
+                </button>
+              </div>
+              <input
+                type="text"
                 value={spec.accessories}
+                placeholder="例: glasses, silver earrings"
                 onChange={(e) => update('accessories', e.target.value)}
-              >
-                {ACCESSORIES_OPTIONS.map((o) => (
-                  <option key={o.label} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+              />
             </label>
 
             <label>
-              持ち物
-              <select value={spec.heldItem} onChange={(e) => update('heldItem', e.target.value)}>
-                {HELD_ITEM_OPTIONS.map((o) => (
-                  <option key={o.label} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+              <div className="dict-field-head">
+                <span>持ち物（複数可）</span>
+                <button type="button" className="btn-mini" onClick={() => openDict('heldItem')}>
+                  辞書
+                </button>
+              </div>
+              <input
+                type="text"
+                value={spec.heldItem}
+                placeholder="例: coffee cup, umbrella"
+                onChange={(e) => update('heldItem', e.target.value)}
+              />
             </label>
 
             <label>
-              その他固有特徴（英語）
+              <div className="dict-field-head">
+                <span>固有特徴（複数可）</span>
+                <button type="button" className="btn-mini" onClick={() => openDict('extra')}>
+                  辞書
+                </button>
+              </div>
               <input
                 type="text"
                 value={spec.extra}
-                placeholder="例: beauty mark under eye"
+                placeholder="例: mole under eye, freckles"
                 onChange={(e) => update('extra', e.target.value)}
               />
             </label>
@@ -525,6 +533,14 @@ export default function CharacterBuilder({
           )}
         </div>
       )}
+
+      <ItemDictionaryModal
+        isOpen={dictOpen}
+        initialCategory={dictCategory}
+        spec={spec}
+        onChangeSpec={onChangeSpec}
+        onClose={() => setDictOpen(false)}
+      />
     </div>
   );
 }
