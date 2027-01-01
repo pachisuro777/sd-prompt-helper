@@ -40,12 +40,19 @@ export interface CharacterSpec {
   ethnicity: string;
   occupation: string;
   faceVibe: string;
-  build: string;
-  hairStyle: string;
-  hairColor: string;
+  eyeShape: string;
   eyeColor: string;
+  skinTone: string;
+  makeup: string;
+  hairStyle: string;
+  bangs: string;
+  hairColor: string;
+  build: string;
+  outfitPreset: string;
   outfit: string;
+  footwear: string;
   accessories: string;
+  heldItem: string;
   extra: string;
 }
 

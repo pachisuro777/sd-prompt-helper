@@ -832,3 +832,33 @@ textarea {
 .char-extra-label {
   margin-top: 8px;
 }
+
+/* --- CharacterBuilder 常時表示・小見出しスタイル --- */
+.char-builder-box.active-box {
+  border-color: var(--accent);
+}
+
+.char-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.muted-body {
+  opacity: 0.72;
+}
+
+.char-hint {
+  margin: 0 0 10px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.char-subhead {
+  margin: 12px 0 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 2px;
+}

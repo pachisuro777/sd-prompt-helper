@@ -65,20 +65,35 @@ const OCCUPATION_OPTIONS = [
 
 const FACE_VIBE_OPTIONS = [
   { label: '指定なし', value: '' },
-  { label: 'クールビューティー', value: 'cool beauty features, sharp eyes' },
+  { label: 'クールビューティー', value: 'cool beauty features' },
   { label: '優しく穏やか', value: 'gentle facial features, warm expression' },
   { label: '知的・上品', value: 'elegant and intelligent look' },
   { label: '元気・親しみやすい', value: 'cheerful and friendly face' },
   { label: 'ミステリアス', value: 'mysterious gaze, alluring atmosphere' },
 ];
 
-const BUILD_OPTIONS = [
-  { label: 'スリム', value: 'slim build' },
-  { label: '標準', value: 'average build' },
-  { label: '小柄・華奢', value: 'petite, slender build' },
-  { label: '高身長・モデル体型', value: 'tall, model proportions' },
-  { label: 'アスリート・引き締まった', value: 'athletic build, toned' },
+const EYE_SHAPE_OPTIONS = [
   { label: '指定なし', value: '' },
+  { label: '切れ長・クール（ツリ目）', value: 'sharp eyes, tsurime' },
+  { label: '丸目・ぱっちり', value: 'big round eyes' },
+  { label: '垂れ目・優しい目元', value: 'droopy eyes, tareme' },
+  { label: 'ジト目・半目', value: 'half-closed eyes, jitome' },
+];
+
+const SKIN_TONE_OPTIONS = [
+  { label: '指定なし', value: '' },
+  { label: '自然な肌質', value: 'natural skin texture' },
+  { label: '色白・透き通る肌', value: 'fair skin, pale skin' },
+  { label: '健康的な小麦肌', value: 'tanned skin, healthy glow' },
+  { label: '褐色肌', value: 'dark skin' },
+];
+
+const MAKEUP_OPTIONS = [
+  { label: '指定なし', value: '' },
+  { label: 'ナチュラルメイク', value: 'natural light makeup' },
+  { label: 'すっぴん風', value: 'no makeup, natural face' },
+  { label: '赤リップ・華やか', value: 'red lipstick, glamorous makeup' },
+  { label: 'ゴシック・ダークメイク', value: 'dark eyeshadow, gothic makeup' },
 ];
 
 const HAIRSTYLE_OPTIONS = [
@@ -87,10 +102,20 @@ const HAIRSTYLE_OPTIONS = [
   { label: 'セミロング', value: 'medium hair' },
   { label: 'ボブカット', value: 'bob hair' },
   { label: 'ショートヘア', value: 'short hair' },
+  { label: 'ウルフカット', value: 'wolf cut hair' },
   { label: 'ポニーテール', value: 'ponytail' },
   { label: 'ツインテール', value: 'twintails' },
   { label: 'お団子ヘア', value: 'hair bun' },
   { label: '三つ編み', value: 'braided hair' },
+];
+
+const BANGS_OPTIONS = [
+  { label: '指定なし', value: '' },
+  { label: 'ぱっつん前髪', value: 'blunt bangs' },
+  { label: 'シースルーバング', value: 'see-through bangs' },
+  { label: '流し前髪（斜め）', value: 'side-swept bangs' },
+  { label: 'センター分け', value: 'parted bangs, center part' },
+  { label: 'おでこ出し（前髪なし）', value: 'forehead, hair swept back' },
 ];
 
 const COLOR_OPTIONS = [
@@ -107,15 +132,56 @@ const COLOR_OPTIONS = [
   { label: '紫', value: 'lavender' },
 ];
 
+const BUILD_OPTIONS = [
+  { label: 'スリム', value: 'slim build' },
+  { label: '標準', value: 'average build' },
+  { label: '小柄・華奢', value: 'petite, slender build' },
+  { label: '高身長・モデル体型', value: 'tall, model proportions' },
+  { label: 'アスリート・引き締まった', value: 'athletic build, toned' },
+  { label: '指定なし', value: '' },
+];
+
+const OUTFIT_PRESET_OPTIONS = [
+  { label: '指定なし（自由入力のみ）', value: '' },
+  { label: 'きれいめカジュアル', value: 'refined modern casual clothes' },
+  { label: '白シャツ＋エプロン', value: 'crisp white shirt, dark cafe apron' },
+  { label: 'ビジネススーツ', value: 'tailored business suit, blazer' },
+  { label: 'ニット＋ロングスカート', value: 'cozy knit sweater, long skirt' },
+  { label: 'ストリート・パーカー', value: 'oversized hoodie, streetwear fashion' },
+  { label: '和装・着物', value: 'traditional Japanese kimono' },
+  { label: 'ファンタジー鎧・マント', value: 'ornate fantasy armor, cape' },
+  { label: 'ゴシックドレス', value: 'detailed gothic dress, lace' },
+  { label: 'サイバーパンクジャケット', value: 'futuristic techwear jacket' },
+];
+
+const FOOTWEAR_OPTIONS = [
+  { label: '指定なし', value: '' },
+  { label: 'スニーカー', value: 'wearing sneakers' },
+  { label: '革靴・ローファー', value: 'wearing leather loafers' },
+  { label: 'ブーツ', value: 'wearing leather boots' },
+  { label: 'ヒール・パンプス', value: 'wearing high heels' },
+];
+
 const ACCESSORIES_OPTIONS = [
   { label: 'なし', value: '' },
   { label: '眼鏡（メガネ）', value: 'wearing glasses' },
   { label: 'サングラス', value: 'wearing sunglasses' },
   { label: 'イヤリング・ピアス', value: 'silver earrings' },
-  { label: 'ネックレス・チョーカー', value: 'necklace' },
+  { label: 'ネックレス・チョーカー', value: 'delicate necklace' },
   { label: '帽子・ベレー帽', value: 'wearing a beret' },
   { label: 'ヘッドホン', value: 'headphones around neck' },
   { label: 'リボン・髪飾り', value: 'hair ribbon' },
+];
+
+const HELD_ITEM_OPTIONS = [
+  { label: 'なし', value: '' },
+  { label: 'コーヒーカップ', value: 'holding a coffee cup' },
+  { label: 'スマートフォン', value: 'holding a smartphone' },
+  { label: '本・ノート', value: 'holding a book' },
+  { label: 'カメラ', value: 'holding a DSLR camera' },
+  { label: '傘', value: 'holding an umbrella' },
+  { label: '剣・武器', value: 'holding a sword' },
+  { label: '魔法の杖', value: 'holding a magic staff' },
 ];
 
 export default function CharacterBuilder({
@@ -128,10 +194,14 @@ export default function CharacterBuilder({
   onLoadCharacter,
   onDeleteCharacter,
 }: CharacterBuilderProps) {
+  const [isOpen, setIsOpen] = useState(true);
   const [charName, setCharName] = useState('');
 
   const update = <K extends keyof CharacterSpec>(key: K, value: CharacterSpec[K]) => {
     onChangeSpec({ ...spec, [key]: value });
+    if (!enabled) {
+      onToggleEnabled(true);
+    }
   };
 
   const handleSave = () => {
@@ -142,21 +212,38 @@ export default function CharacterBuilder({
   };
 
   return (
-    <div className="char-builder-box">
+    <div className={enabled ? 'char-builder-box active-box' : 'char-builder-box'}>
       <div className="panel-head">
-        <h3>CharacterBuilder（詳細キャラクター設定）</h3>
+        <div className="char-title-row">
+          <button
+            type="button"
+            className="btn-mini"
+            onClick={() => setIsOpen((prev) => !prev)}
+            aria-expanded={isOpen}
+          >
+            {isOpen ? '▼ 閉じる' : '▶ 開く'}
+          </button>
+          <h3>CharacterBuilder（詳細キャラクター設定）</h3>
+        </div>
         <label className="manual-toggle">
           <input
             type="checkbox"
             checked={enabled}
             onChange={(e) => onToggleEnabled(e.target.checked)}
           />
-          プロンプトへ自動挿入
+          {enabled ? '反映ON' : '反映OFF'}
         </label>
       </div>
 
-      {enabled && (
-        <div className="char-builder-body">
+      {isOpen && (
+        <div className={enabled ? 'char-builder-body' : 'char-builder-body muted-body'}>
+          {!enabled && (
+            <p className="char-hint">
+              ※現在OFFです。いずれかの項目を変更すると自動で「反映ON」になります。
+            </p>
+          )}
+
+          <div className="char-subhead">基本・種族・職業</div>
           <div className="char-grid">
             <label>
               性別
@@ -214,6 +301,20 @@ export default function CharacterBuilder({
             </label>
 
             <label>
+              体型
+              <select value={spec.build} onChange={(e) => update('build', e.target.value)}>
+                {BUILD_OPTIONS.map((o) => (
+                  <option key={o.label} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="char-subhead">顔立ち・目・肌・髪</div>
+          <div className="char-grid">
+            <label>
               顔立ち・雰囲気
               <select value={spec.faceVibe} onChange={(e) => update('faceVibe', e.target.value)}>
                 {FACE_VIBE_OPTIONS.map((o) => (
@@ -225,9 +326,42 @@ export default function CharacterBuilder({
             </label>
 
             <label>
-              体型
-              <select value={spec.build} onChange={(e) => update('build', e.target.value)}>
-                {BUILD_OPTIONS.map((o) => (
+              目の形
+              <select value={spec.eyeShape} onChange={(e) => update('eyeShape', e.target.value)}>
+                {EYE_SHAPE_OPTIONS.map((o) => (
+                  <option key={o.label} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              瞳の色
+              <select value={spec.eyeColor} onChange={(e) => update('eyeColor', e.target.value)}>
+                {COLOR_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              肌色・肌質
+              <select value={spec.skinTone} onChange={(e) => update('skinTone', e.target.value)}>
+                {SKIN_TONE_OPTIONS.map((o) => (
+                  <option key={o.label} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              メイク
+              <select value={spec.makeup} onChange={(e) => update('makeup', e.target.value)}>
+                {MAKEUP_OPTIONS.map((o) => (
                   <option key={o.label} value={o.value}>
                     {o.label}
                   </option>
@@ -247,6 +381,17 @@ export default function CharacterBuilder({
             </label>
 
             <label>
+              前髪
+              <select value={spec.bangs} onChange={(e) => update('bangs', e.target.value)}>
+                {BANGS_OPTIONS.map((o) => (
+                  <option key={o.label} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
               髪色
               <select value={spec.hairColor} onChange={(e) => update('hairColor', e.target.value)}>
                 {COLOR_OPTIONS.map((o) => (
@@ -256,12 +401,18 @@ export default function CharacterBuilder({
                 ))}
               </select>
             </label>
+          </div>
 
+          <div className="char-subhead">服装・小物・持ち物</div>
+          <div className="char-grid">
             <label>
-              瞳の色
-              <select value={spec.eyeColor} onChange={(e) => update('eyeColor', e.target.value)}>
-                {COLOR_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
+              服装スタイル
+              <select
+                value={spec.outfitPreset}
+                onChange={(e) => update('outfitPreset', e.target.value)}
+              >
+                {OUTFIT_PRESET_OPTIONS.map((o) => (
+                  <option key={o.label} value={o.value}>
                     {o.label}
                   </option>
                 ))}
@@ -269,7 +420,28 @@ export default function CharacterBuilder({
             </label>
 
             <label>
-              小物・アクセサリー
+              服装詳細（英語・任意）
+              <input
+                type="text"
+                value={spec.outfit}
+                placeholder="例: beige trench coat, scarf"
+                onChange={(e) => update('outfit', e.target.value)}
+              />
+            </label>
+
+            <label>
+              靴・足元
+              <select value={spec.footwear} onChange={(e) => update('footwear', e.target.value)}>
+                {FOOTWEAR_OPTIONS.map((o) => (
+                  <option key={o.label} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              アクセサリー
               <select
                 value={spec.accessories}
                 onChange={(e) => update('accessories', e.target.value)}
@@ -283,25 +455,26 @@ export default function CharacterBuilder({
             </label>
 
             <label>
-              基本服装（英語）
+              持ち物
+              <select value={spec.heldItem} onChange={(e) => update('heldItem', e.target.value)}>
+                {HELD_ITEM_OPTIONS.map((o) => (
+                  <option key={o.label} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              その他固有特徴（英語）
               <input
                 type="text"
-                value={spec.outfit}
-                placeholder="例: white shirt, cafe apron"
-                onChange={(e) => update('outfit', e.target.value)}
+                value={spec.extra}
+                placeholder="例: beauty mark under eye"
+                onChange={(e) => update('extra', e.target.value)}
               />
             </label>
           </div>
-
-          <label className="char-extra-label">
-            その他固有特徴（英語・任意）
-            <input
-              type="text"
-              value={spec.extra}
-              placeholder="例: beauty mark under eye, holding a sword"
-              onChange={(e) => update('extra', e.target.value)}
-            />
-          </label>
 
           <div className="preset-save-row">
             <input

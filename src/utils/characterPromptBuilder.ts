@@ -7,12 +7,19 @@ export const DEFAULT_CHARACTER: CharacterSpec = {
   ethnicity: 'Japanese',
   occupation: '',
   faceVibe: '',
-  build: 'slim build',
-  hairStyle: 'long straight hair',
-  hairColor: 'black',
+  eyeShape: '',
   eyeColor: 'dark brown',
-  outfit: 'refined modern casual clothes',
+  skinTone: '',
+  makeup: '',
+  hairStyle: 'long straight hair',
+  bangs: '',
+  hairColor: 'black',
+  build: 'slim build',
+  outfitPreset: '',
+  outfit: '',
+  footwear: '',
   accessories: '',
+  heldItem: '',
   extra: '',
 };
 
@@ -30,14 +37,21 @@ export function buildCharacterPrompt(spec: CharacterSpec, model: ModelFamily): s
 
     const details: string[] = [];
     if (s.faceVibe) details.push(`with ${s.faceVibe}`);
+    if (s.skinTone) details.push(s.skinTone);
+    if (s.makeup) details.push(s.makeup);
     if (s.build) details.push(`a ${s.build}`);
-    if (s.hairColor || s.hairStyle) {
-      const hair = [s.hairColor, s.hairStyle].filter(Boolean).join(' ');
-      details.push(`having ${hair}`);
-    }
-    if (s.eyeColor) details.push(`${s.eyeColor} eyes`);
-    if (s.outfit) details.push(`wearing ${s.outfit}`);
+
+    const hairParts = [s.hairColor, s.hairStyle, s.bangs].filter(Boolean);
+    if (hairParts.length > 0) details.push(`having ${hairParts.join(', ')}`);
+
+    const eyeParts = [s.eyeShape, s.eyeColor ? `${s.eyeColor} eyes` : ''].filter(Boolean);
+    if (eyeParts.length > 0) details.push(eyeParts.join(', '));
+
+    const outfitParts = [s.outfitPreset, s.outfit.trim()].filter(Boolean);
+    if (outfitParts.length > 0) details.push(`wearing ${outfitParts.join(', ')}`);
+    if (s.footwear) details.push(s.footwear);
     if (s.accessories) details.push(`with ${s.accessories}`);
+    if (s.heldItem) details.push(s.heldItem);
     if (s.extra.trim()) details.push(s.extra.trim());
 
     const parts = [`a solo ${coreIdentity}`.trim(), ...details].filter(Boolean);
@@ -51,6 +65,8 @@ export function buildCharacterPrompt(spec: CharacterSpec, model: ModelFamily): s
   if (s.ageGroup) tokens.push(s.ageGroup);
   if (s.occupation) tokens.push(s.occupation);
   if (s.faceVibe) tokens.push(s.faceVibe);
+  if (s.skinTone) tokens.push(s.skinTone);
+  if (s.makeup) tokens.push(s.makeup);
   if (s.build) tokens.push(s.build);
 
   if (s.hairColor && s.hairStyle) {
@@ -60,10 +76,16 @@ export function buildCharacterPrompt(spec: CharacterSpec, model: ModelFamily): s
   } else if (s.hairColor) {
     tokens.push(`${s.hairColor} hair`);
   }
+  if (s.bangs) tokens.push(s.bangs);
 
+  if (s.eyeShape) tokens.push(s.eyeShape);
   if (s.eyeColor) tokens.push(`${s.eyeColor} eyes`);
-  if (s.outfit) tokens.push(s.outfit);
+
+  if (s.outfitPreset) tokens.push(s.outfitPreset);
+  if (s.outfit.trim()) tokens.push(s.outfit.trim());
+  if (s.footwear) tokens.push(s.footwear);
   if (s.accessories) tokens.push(s.accessories);
+  if (s.heldItem) tokens.push(s.heldItem);
   if (s.extra.trim()) tokens.push(s.extra.trim());
 
   return tokens.join(', ');
