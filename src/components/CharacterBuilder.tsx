@@ -13,9 +13,9 @@ interface CharacterBuilderProps {
 
 const GENDER_OPTIONS = [
   { label: '指定なし', value: '' },
-  { label: '女性（1人）', value: '1girl, solo' },
-  { label: '男性（1人）', value: '1boy, solo' },
-  { label: '中性的（1人）', value: 'androgynous person, solo' },
+  { label: '女性', value: '1girl, solo' },
+  { label: '男性', value: '1boy, solo' },
+  { label: '中性的', value: 'androgynous person, solo' },
 ];
 
 const AGE_OPTIONS = [
@@ -30,7 +30,7 @@ const AGE_OPTIONS = [
 ];
 
 const RACE_OPTIONS = [
-  { label: '人間（指定なし）', value: '' },
+  { label: '指定なし', value: '' },
   { label: 'エルフ（尖り耳）', value: 'elf, pointy ears' },
   { label: 'ダークエルフ', value: 'dark elf, pointy ears, dark skin' },
   { label: '獣人・猫耳（ケモミミ）', value: 'cat ears, animal ears, kemonomimi' },
@@ -42,7 +42,7 @@ const RACE_OPTIONS = [
 ];
 
 const ETHNICITY_OPTIONS = [
-  { label: '指定なし（ファンタジー等）', value: '' },
+  { label: '指定なし', value: '' },
   { label: '日本人', value: 'Japanese' },
   { label: '東アジア系', value: 'East Asian' },
   { label: '欧米系', value: 'Caucasian' },
@@ -152,7 +152,7 @@ const BUST_SIZE_OPTIONS = [
 ];
 
 const OUTFIT_PRESET_OPTIONS = [
-  { label: '指定なし（自由入力のみ）', value: '' },
+  { label: '指定なし', value: '' },
   { label: 'きれいめカジュアル', value: 'refined modern casual clothes' },
   { label: '白シャツ＋エプロン', value: 'crisp white shirt, dark cafe apron' },
   { label: 'ビジネススーツ', value: 'tailored business suit, blazer' },
@@ -173,7 +173,7 @@ const FOOTWEAR_OPTIONS = [
 ];
 
 const ACCESSORIES_OPTIONS = [
-  { label: 'なし', value: '' },
+  { label: '指定なし', value: '' },
   { label: '眼鏡（メガネ）', value: 'wearing glasses' },
   { label: 'サングラス', value: 'wearing sunglasses' },
   { label: 'イヤリング・ピアス', value: 'silver earrings' },
@@ -184,7 +184,7 @@ const ACCESSORIES_OPTIONS = [
 ];
 
 const HELD_ITEM_OPTIONS = [
-  { label: 'なし', value: '' },
+  { label: '指定なし', value: '' },
   { label: 'コーヒーカップ', value: 'holding a coffee cup' },
   { label: 'スマートフォン', value: 'holding a smartphone' },
   { label: '本・ノート', value: 'holding a book' },
