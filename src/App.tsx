@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import CharacterBuilder from './components/CharacterBuilder';
 import HelpModal from './components/HelpModal';
+import PngInfoReader from './components/PngInfoReader';
 import {
   CATEGORY_LABELS,
   COLOR_SWATCHES,
@@ -24,6 +25,7 @@ import type {
 import { buildCharacterPrompt, DEFAULT_CHARACTER } from './utils/characterPromptBuilder';
 import { DANBOORU_QUICK_TAGS } from './utils/danbooruConverter';
 import { buildNegativePrompt, buildPositivePrompt } from './utils/promptBuilder';
+import { estimateTokens } from './utils/tokenEstimator';
 import './App.css';
 
 const HISTORY_KEY = 'sd_prompt_helper_history_v1';
@@ -210,6 +212,16 @@ export default function App() {
       ? manualNegative
       : autoNegative
     : '';
+
+  const positiveTokens = useMemo(() => estimateTokens(activePositive), [activePositive]);
+  const negativeTokens = useMemo(() => estimateTokens(activeNegative), [activeNegative]);
+
+  const handleApplyPngInfo = (positive: string, negative: string) => {
+    setManualPositive(positive);
+    setManualNegative(negative);
+    setIsManualEdit(true);
+    showToast('PNG Info を手動編集欄へ反映しました');
+  };
 
   const applyConfig = (cfg: PromptConfig, label: string) => {
     setModel(cfg.model);
@@ -870,7 +882,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* 右カラム：出力・マイプリセット・履歴 */}
+        {/* 右カラム：出力・PNG Info・マイプリセット・履歴 */}
         <section className="panel output-panel">
           <div className="panel-head">
             <h2>出力プロンプト</h2>
@@ -907,6 +919,16 @@ export default function App() {
               value={activePositive}
               onChange={(e) => setManualPositive(e.target.value)}
             />
+            <div className="token-counter">
+              {model === 'flux' ? (
+                <span>概算: 約 {positiveTokens.tokens} tokens（FLUX / T5）</span>
+              ) : (
+                <span className={positiveTokens.tokens > 75 ? 'token-warn' : ''}>
+                  概算: 約 {positiveTokens.tokens} / {positiveTokens.limit} tokens（
+                  {positiveTokens.chunks}チャンク / LoRA除く）
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="output-block">
@@ -922,12 +944,20 @@ export default function App() {
               </button>
             </div>
             {spec.supportsNegative ? (
-              <textarea
-                readOnly={!isManualEdit}
-                rows={4}
-                value={activeNegative}
-                onChange={(e) => setManualNegative(e.target.value)}
-              />
+              <>
+                <textarea
+                  readOnly={!isManualEdit}
+                  rows={4}
+                  value={activeNegative}
+                  onChange={(e) => setManualNegative(e.target.value)}
+                />
+                <div className="token-counter">
+                  <span className={negativeTokens.tokens > 75 ? 'token-warn' : ''}>
+                    概算: 約 {negativeTokens.tokens} / {negativeTokens.limit} tokens（
+                    {negativeTokens.chunks}チャンク）
+                  </span>
+                </div>
+              </>
             ) : (
               <div className="info-box">
                 FLUX系（標準 CFG=1.0）では Negative Prompt は無効のため、空欄のまま生成してください。
@@ -957,6 +987,12 @@ export default function App() {
             </ul>
             <p className="spec-note">{spec.note}</p>
           </div>
+
+          {/* PNG Info 逆引き読込 */}
+          <PngInfoReader
+            onApplyToManual={handleApplyPngInfo}
+            onCopyText={(text, label) => void handleCopy(text, label)}
+          />
 
           {/* マイプリセット管理 */}
           <div className="preset-box">

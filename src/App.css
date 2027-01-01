@@ -890,3 +890,101 @@ textarea {
   font-size: 0.84rem;
   color: var(--accent);
 }
+
+/* --- 概算トークン数カウンター & PNG Info 逆引き --- */
+.token-counter {
+  margin-top: 4px;
+  text-align: right;
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.token-warn {
+  color: #fde047;
+}
+
+.png-info-box {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.png-dropzone {
+  padding: 14px 12px;
+  border-radius: 8px;
+  border: 1px dashed var(--border);
+  background: #0f172a;
+  text-align: center;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--muted);
+  transition: border-color 0.15s ease;
+}
+
+.png-dropzone:hover,
+.png-dropzone.dragging {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.png-dropzone p {
+  margin: 0;
+}
+
+.png-filename {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+
+.png-error {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  color: #fca5a5;
+  font-size: 0.78rem;
+}
+
+.png-result {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #0f172a;
+  border: 1px solid var(--border);
+}
+
+.png-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.png-field {
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+}
+
+.png-field:last-child {
+  margin-bottom: 0;
+}
+
+.png-field strong {
+  color: var(--accent);
+}
+
+.png-field p {
+  margin: 2px 0 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  word-break: break-word;
+  max-height: 90px;
+  overflow-y: auto;
+}
+
+.png-settings-text {
+  color: var(--muted);
+}
