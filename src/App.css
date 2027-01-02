@@ -130,18 +130,20 @@ body {
 
 .main-grid {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
 
 @media (max-width: 860px) {
   .main-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .panel {
+  min-width: 0;
+  max-width: 100%;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -468,6 +470,7 @@ body {
 }
 
 .output-block {
+  min-width: 0;
   margin-bottom: 16px;
 }
 
@@ -475,6 +478,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin-bottom: 6px;
   font-size: 0.9rem;
   font-weight: 600;
@@ -482,6 +486,7 @@ body {
 
 textarea {
   width: 100%;
+  max-width: 100%;
   padding: 10px;
   border-radius: 6px;
   border: 1px solid var(--border);
@@ -489,6 +494,9 @@ textarea {
   color: var(--text);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.85rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   resize: vertical;
 }
 
@@ -594,6 +602,7 @@ textarea {
 
 .preset-save-row input {
   flex: 1;
+  min-width: 0;
   padding: 7px 10px;
   border-radius: 6px;
   border: 1px solid var(--border);
@@ -627,6 +636,7 @@ textarea {
 .preset-info {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   font-size: 0.82rem;
 }
 
@@ -638,6 +648,7 @@ textarea {
 .preset-item-actions {
   display: flex;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 /* コピー履歴 */
@@ -659,6 +670,7 @@ textarea {
 }
 
 .history-list li {
+  min-width: 0;
   padding: 8px;
   border-radius: 6px;
   background: #0f172a;
@@ -676,6 +688,7 @@ textarea {
 
 .history-text {
   margin: 0;
+  max-width: 100%;
   font-size: 0.78rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   white-space: nowrap;
