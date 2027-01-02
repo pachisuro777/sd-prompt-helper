@@ -31,6 +31,7 @@ import {
   STYLE_META_OPTIONS,
 } from './utils/danbooruConverter';
 import { buildNegativePrompt, buildPositivePrompt } from './utils/promptBuilder';
+import { loadSharedCategories, saveToSharedLibrary } from './utils/sharedLibrary';
 import { estimateTokens } from './utils/tokenEstimator';
 import './App.css';
 
@@ -107,6 +108,15 @@ export default function App() {
   const [manualPositive, setManualPositive] = useState('');
   const [manualNegative, setManualNegative] = useState('');
 
+  // 共通プロンプト集への保存用
+  const [sharedCategories, setSharedCategories] = useState<string[]>(() =>
+    loadSharedCategories()
+  );
+  const [libraryTitle, setLibraryTitle] = useState('');
+  const [libraryCategory, setLibraryCategory] = useState<string>(
+    () => loadSharedCategories()[0] ?? '実写人物'
+  );
+
   // マイプリセット・履歴・モーダル
   const [savedPresets, setSavedPresets] = useState<SavedPreset[]>(() =>
     loadStorage<SavedPreset[]>(PRESETS_KEY, [])
@@ -146,6 +156,21 @@ export default function App() {
       // ignore storage quota errors
     }
   }, [savedCharacters]);
+
+  // 他タブ（共通プロンプト集）でカテゴリが追加・変更された場合に同期
+  useEffect(() => {
+    const syncCategories = () => {
+      const latest = loadSharedCategories();
+      setSharedCategories(latest);
+      setLibraryCategory((prev) => (latest.includes(prev) ? prev : latest[0] ?? 'その他'));
+    };
+    window.addEventListener('storage', syncCategories);
+    window.addEventListener('focus', syncCategories);
+    return () => {
+      window.removeEventListener('storage', syncCategories);
+      window.removeEventListener('focus', syncCategories);
+    };
+  }, []);
 
   const showToast = (msg: string) => {
     setCopyMessage(msg);
@@ -228,6 +253,32 @@ export default function App() {
     setManualNegative(negative);
     setIsManualEdit(true);
     showToast('PNG Info を手動編集欄へ反映しました');
+  };
+
+  const handleSaveToSharedLibrary = () => {
+    if (!activePositive.trim()) {
+      showToast('保存する Positive Prompt が空です');
+      return;
+    }
+    const trimmedTitle = libraryTitle.trim();
+    if (!trimmedTitle) {
+      showToast('プロンプト集に登録する名前を入力してください');
+      return;
+    }
+    try {
+      saveToSharedLibrary({
+        title: trimmedTitle,
+        tool: 'sd',
+        category: libraryCategory,
+        positive: activePositive,
+        negative: activeNegative,
+        memo: `${spec.name} / ${style === 'photoreal' ? '実写・写真風' : 'イラスト・アニメ'}`,
+      });
+      setLibraryTitle('');
+      showToast(`「${trimmedTitle}」を共通プロンプト集へ保存しました`);
+    } catch {
+      showToast('共通プロンプト集への保存に失敗しました');
+    }
   };
 
   const applyConfig = (cfg: PromptConfig, label: string) => {
@@ -514,6 +565,14 @@ export default function App() {
         </div>
         <div className="header-actions">
           {copyMessage && <div className="toast">{copyMessage}</div>}
+          <a
+            className="btn-link"
+            href="https://pachisuro777.github.io/prompt-library/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            プロンプト集 ↗
+          </a>
           <button type="button" className="btn-secondary" onClick={() => setIsHelpOpen(true)}>
             ? 使い方
           </button>
@@ -987,7 +1046,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* 右カラム：出力・PNG Info・マイプリセット・履歴 */}
+        {/* 右カラム：出力・共通プロンプト集保存・PNG Info・マイプリセット・履歴 */}
         <section className="panel output-panel">
           <div className="panel-head">
             <h2>出力プロンプト</h2>
@@ -1068,6 +1127,48 @@ export default function App() {
                 FLUX系（標準 CFG=1.0）では Negative Prompt は無効のため、空欄のまま生成してください。
               </div>
             )}
+          </div>
+
+          {/* 共通プロンプト集へ直接保存 */}
+          <div className="shared-save-box">
+            <div className="shared-save-head">
+              <h3>共通プロンプト集へ保存</h3>
+              <a
+                className="shared-open-link"
+                href="https://pachisuro777.github.io/prompt-library/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                一覧を開く ↗
+              </a>
+            </div>
+            <div className="shared-save-row">
+              <input
+                type="text"
+                placeholder="プロンプトの名前（例：夕暮れの海辺ポートレート）"
+                value={libraryTitle}
+                onChange={(e) => setLibraryTitle(e.target.value)}
+              />
+              <select
+                aria-label="保存先カテゴリ"
+                value={libraryCategory}
+                onChange={(e) => setLibraryCategory(e.target.value)}
+              >
+                {sharedCategories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={!activePositive.trim()}
+                onClick={handleSaveToSharedLibrary}
+              >
+                保存
+              </button>
+            </div>
           </div>
 
           <div className="forge-spec-box">
